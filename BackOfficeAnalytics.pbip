@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "settings": {
+    "reportFolder": {
+      "path": "BackOfficeAnalytics.Report"
+    }
+  }
+}

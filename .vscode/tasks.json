@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run Pipeline",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File pipelines/run_pipeline.ps1"
+    }
+  ]
+}

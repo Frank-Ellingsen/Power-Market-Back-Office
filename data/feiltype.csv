@@ -1,0 +1,5 @@
+feiltype,kategori,kritikalitet
+OK,Normal,1
+COMM_DROP,Kommunikasjon,2
+SENSOR_DRIFT,Sensor,2
+MEASUREMENT_OUT,Målepunkt ute,3

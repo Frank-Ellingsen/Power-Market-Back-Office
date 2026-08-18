@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <title>Skagerak Kraft - Portefølje & Back Office Dashboard</title>
+    <style>
+        body {
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            color: #222;
+            background-color: #fdfdfd;
+            max-width: 1240px;
+            margin: 40px auto;
+            padding: 0 20px;
+            line-height: 1.5;
+        }
+        h1 {
+            font-size: 24px;
+            color: #005aa3;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        
+        /* CSS-based Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ddd;
+        }
+        .tabs label {
+            padding: 10px 18px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: #555;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: 0.2s;
+        }
+        .tabs input[type="radio"] {
+            display: none;
+        }
+        .tab-content {
+            display: none;
+            width: 100%;
+            padding-top: 15px;
+        }
+        
+        /* Tab Selection Rules */
+        #tab-cfo:checked ~ .tabs label[for="tab-cfo"],
+        #tab-coo:checked ~ .tabs label[for="tab-coo"],
+        #tab-eng:checked ~ .tabs label[for="tab-eng"],
+        #tab-trd:checked ~ .tabs label[for="tab-trd"],
+        #tab-pc:checked ~ .tabs label[for="tab-pc"] {
+            color: #005aa3;
+            border-bottom: 2px solid #005aa3;
+        }
+        
+        #tab-cfo:checked ~ #content-cfo,
+        #tab-coo:checked ~ #content-coo,
+        #tab-eng:checked ~ #content-eng,
+        #tab-trd:checked ~ #content-trd,
+        #tab-pc:checked ~ #content-pc {
+            display: block;
+        }
+
+        /* Tufte-style KPI cards */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .kpi-card {
+            padding: 12px 14px;
+            background: #fff;
+            border-left: 3px solid #ccc;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            border-right: 1px solid #eee;
+        }
+        .kpi-card.alert {
+            border-left-color: #d9534f;
+        }
+        .kpi-card.positive {
+            border-left-color: #2e7d32;
+        }
+        .kpi-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            color: #666;
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+        .kpi-value {
+            font-size: 19px;
+            font-weight: bold;
+            color: #111;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .control-panel {
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #e5e5e5;
+            border-top: 3px solid #005aa3;
+        }
+        .positive { color: #2e7d32; }
+        .negative { color: #d9534f; }
+        .negative.alert { font-weight: bold; background-color: #fdf0ef; padding: 2px 5px; }
+        
+        /* Tables without vertical gridlines */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 30px;
+            background: #fff;
+        }
+        th {
+            border-bottom: 1.5px solid #111;
+            padding: 9px 10px;
+            font-weight: 600;
+            color: #222;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+        td {
+            border-bottom: 1px solid #eee;
+            padding: 8px 10px;
+            font-variant-numeric: tabular-nums;
+        }
+        tr.status-warning td { background-color: #fffdf5; color: #856404; }
+        tr.status-critical td { background-color: #fdf5f5; color: #721c24; }
+        .badge { background-color: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        
+        .chart-box {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Skagerak Kraft AS</h1>
+    <div class="subtitle">Interessent Dashboard & Back Office Avstemming (Generert: 2026-08-18 18:54:05)</div>
+
+    <!-- Tab selection hooks -->
+    <input type="radio" id="tab-cfo" name="portefolje-tabs" checked>
+    <input type="radio" id="tab-pc" name="portefolje-tabs">
+    <input type="radio" id="tab-coo" name="portefolje-tabs">
+    <input type="radio" id="tab-eng" name="portefolje-tabs">
+    <input type="radio" id="tab-trd" name="portefolje-tabs">
+
+    <!-- Tab navigation labels -->
+    <div class="tabs">
+        <label for="tab-cfo">CFO (Finans & Kontroll)</label>
+        <label for="tab-pc">Project Controller (EAC / S-Kurve)</label>
+        <label for="tab-coo">COO (Operasjonell Drift)</label>
+        <label for="tab-eng">Driftsingeniør (Teknisk / KI-Avvik)</label>
+        <label for="tab-trd">Krafthandel (Marked & Prisområde)</label>
+    </div>
+
+    <!-- CFO TAB CONTENT -->
+    <div class="tab-content" id="content-cfo">
+        <div class="control-panel">
+            <h3 style="margin-top:0; font-size:13px; text-transform:uppercase; color:#005aa3; letter-spacing:0.5px;">Månedlig Prognoserapport (Ubalansekostnad mot Budsjett)</h3>
+            <div class="kpi-container" style="margin-bottom:0;">
+                <div class="kpi-card">
+                    <div class="kpi-label">Ubalansebudsjett (BAC)</div>
+                    <div class="kpi-value">€3,500</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Faktisk hittil (D1-20)</div>
+                    <div class="kpi-value">€5,816</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Prognose gjenstående (ETC)</div>
+                    <div class="kpi-value">€2,908</div>
+                </div>
+                <div class="kpi-card alert">
+                    <div class="kpi-label">Forventet sluttkost (EAC)</div>
+                    <div class="kpi-value">€8,724</div>
+                </div>
+                <div class="kpi-card alert">
+                    <div class="kpi-label">Kostnadsavvik (CV)</div>
+                    <div class="kpi-value negative alert">€-5,224</div>
+                </div>
+            </div>
+        </div>
+        
+        <h3>Finansiell Ytelsesmatrise per Kraftverk</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="text-left">Kraftverk</th>
+                    <th class="text-left">Region</th>
+                    <th class="text-right">Capture Price (EUR/MWh)</th>
+                    <th class="text-right">Inntekt (EUR)</th>
+                    <th class="text-right">Revenue at Risk (EUR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td>Fossåna</td>
+                <td>Telemark</td>
+                <td class="text-right">47.81</td>
+                <td class="text-right">1,466,142.0</td>
+                <td class="text-right">7,904.6</td>
+            </tr>
+            <tr>
+                <td>Hjartdøla</td>
+                <td>Telemark</td>
+                <td class="text-right">47.77</td>
+                <td class="text-right">2,189,127.4</td>
+                <td class="text-right">6,291.7</td>
+            </tr>
+            <tr>
+                <td>Løkjelsvatn</td>
+                <td>Vestland</td>
+                <td class="text-right">47.80</td>
+                <td class="text-right">968,734.6</td>
+                <td class="text-right">24,291.4</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PROJECT CONTROLLER TAB CONTENT -->
+    <div class="tab-content" id="content-pc">
+        <div class="chart-box">
+            <h3 style="margin-top:0; font-size:13px; text-transform:uppercase; color:#005aa3;">Kumulativ S-Kurve for Ubalansekostnad (Tufte Direct-Labeling)</h3>
+            <p style="font-size:12px; color:#666; margin-bottom:15px;">Viser faktisk kostnadsutvikling mot lineær budsjettramme samt optimistisk, trend og stress-testet EAC sluttprognose.</p>
+            
+        <svg viewBox="0 0 800 240" style="width:100%; max-width:800px; height:auto; font-family:'Segoe UI',sans-serif; background:#fff;">
+            <!-- Horizontal Baseline and Budget line -->
+            <line x1="60" y1="210" x2="680" y2="210" stroke="#ccc" stroke-width="1"/>
+            <line x1="60" y1="143.7" x2="680" y2="143.7" stroke="#999" stroke-dasharray="4,4" stroke-width="1.2"/>
+            <text x="688" y="147.7" font-size="11" fill="#666" font-weight="bold">Budsjett (€3,500)</text>
+            
+            <!-- Audit Day Vertical Line -->
+            <line x1="466.2" y1="20" x2="466.2" y2="210" stroke="#005aa3" stroke-dasharray="2,2" stroke-width="1"/>
+            <text x="466.2" y="32" font-size="10" fill="#005aa3" text-anchor="middle">Status Dag 20</text>
+            
+            <!-- Planned PV Curve -->
+            <polyline fill="none" stroke="#888" stroke-width="1.8" stroke-dasharray="6,3" points="60.0,207.8 81.4,205.6 102.8,203.4 124.1,201.2 145.5,199.0 166.9,196.7 188.3,194.5 209.7,192.3 231.0,190.1 252.4,187.9 273.8,185.7 295.2,183.5 316.6,181.3 337.9,179.1 359.3,176.9 380.7,174.6 402.1,172.4 423.4,170.2 444.8,168.0 466.2,165.8 487.6,163.6 509.0,161.4 530.3,159.2 551.7,157.0 573.1,154.8 594.5,152.6 615.9,150.3 637.2,148.1 658.6,145.9 680.0,143.7" />
+            
+            <!-- Actual AC Curve -->
+            <polyline fill="none" stroke="#111" stroke-width="2.5" points="60.0,210.2 81.4,208.4 102.8,208.0 124.1,206.8 145.5,200.3 166.9,194.9 188.3,192.2 209.7,168.6 231.0,168.5 252.4,166.1 273.8,163.7 295.2,161.4 316.6,160.3 337.9,158.0 359.3,148.8 380.7,146.2 402.1,145.3 423.4,103.0 444.8,100.8 466.2,99.9" />
+            
+            <!-- Pessimistic / Stress Envelope -->
+            <polyline fill="none" stroke="#d9534f" stroke-width="1.2" stroke-dasharray="3,3" points="466.2,99.9 487.6,91.9 509.0,83.9 530.3,75.9 551.7,67.9 573.1,59.9 594.5,51.9 615.9,44.0 637.2,36.0 658.6,28.0 680.0,20.0" />
+            <text x="688.0" y="24.0" font-size="10" fill="#d9534f">Stress EAC (€10,033)</text>
+            
+            <!-- Forecast EAC Trend -->
+            <polyline fill="none" stroke="#005aa3" stroke-width="2.2" points="466.2,99.9 487.6,94.3 509.0,88.8 530.3,83.3 551.7,77.8 573.1,72.3 594.5,66.8 615.9,61.3 637.2,55.8 658.6,50.3 680.0,44.8" />
+            <text x="688.0" y="48.8" font-size="11" fill="#005aa3" font-weight="bold">EAC Trend (€8,724)</text>
+            
+            <!-- Optimistic Envelope -->
+            <polyline fill="none" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="3,3" points="466.2,99.9 487.6,95.7 509.0,91.6 530.3,87.5 551.7,83.3 573.1,79.2 594.5,75.1 615.9,70.9 637.2,66.8 658.6,62.7 680.0,58.6" />
+            <text x="688.0" y="62.6" font-size="10" fill="#2e7d32">Optimistisk (€7,997)</text>
+            
+            <!-- X Axis Labels -->
+            <text x="60.0" y="228" font-size="10" fill="#666" text-anchor="middle">Dag 1</text>
+            <text x="252.41379310344828" y="228" font-size="10" fill="#666" text-anchor="middle">Dag 10</text>
+            <text x="466.2068965517241" y="228" font-size="10" fill="#666" text-anchor="middle">Dag 20</text>
+            <text x="680.0" y="228" font-size="10" fill="#666" text-anchor="middle">Dag 30</text>
+            
+            <!-- Direct Label for Actuals -->
+            <circle cx="466.2" cy="99.9" r="4" fill="#111" />
+            <text x="458.2068965517241" y="91.9" font-size="11" fill="#111" font-weight="bold" text-anchor="end">Faktisk hittil: €5,816</text>
+        </svg>
+        
+        </div>
+        
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-label">Cost Performance Index (CPI)</div>
+                <div class="kpi-value negative">0.40</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">EAC Optimistisk Scenario</div>
+                <div class="kpi-value">€7,997</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">EAC Trend Scenario</div>
+                <div class="kpi-value">€8,724</div>
+            </div>
+            <div class="kpi-card alert">
+                <div class="kpi-label">EAC Stress-test Scenario</div>
+                <div class="kpi-value negative">€10,033</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">KI-Identifisert Avvikseksponering</div>
+                <div class="kpi-value">€23,879</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COO TAB CONTENT -->
+    <div class="tab-content" id="content-coo">
+        <div class="kpi-container">
+            <div class="kpi-card positive">
+                <div class="kpi-label">Gjennomsnittlig Tilgjengelighet</div>
+                <div class="kpi-value">95.47%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Totalt Målt Produksjon</div>
+                <div class="kpi-value">96,760.7 MWh</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Totalt Forventet Produksjon</div>
+                <div class="kpi-value">97,207.7 MWh</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Installert Kapasitet</div>
+                <div class="kpi-value">140.0 MW</div>
+            </div>
+        </div>
+
+        <h3>Driftsoversikt per Region</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="text-left">Region</th>
+                    <th class="text-right">Kapasitet (MW)</th>
+                    <th class="text-right">Målt produksjon (MWh)</th>
+                    <th class="text-right">Forventet produksjon (MWh)</th>
+                    <th class="text-right">Tilgjengelighetsrate (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td>Telemark</td>
+                <td class="text-right">79,200.0</td>
+                <td class="text-right">76,494.6</td>
+                <td class="text-right">76,561.0</td>
+                <td class="text-right">96.58%</td>
+            </tr>
+            <tr>
+                <td>Vestland</td>
+                <td class="text-right">21,600.0</td>
+                <td class="text-right">20,266.0</td>
+                <td class="text-right">20,646.7</td>
+                <td class="text-right">93.82%</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PLANT ENGINEER TAB CONTENT -->
+    <div class="tab-content" id="content-eng">
+        <h3>Siste registrerte avvik med anbefalt aksjon og tapsestimat</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="text-center">Tidspunkt</th>
+                    <th class="text-left">Kraftverk</th>
+                    <th class="text-right">Målt (MW)</th>
+                    <th class="text-right">Forventet (MW)</th>
+                    <th class="text-right">Avvik (MW)</th>
+                    <th class="text-center">Sensor</th>
+                    <th class="text-right">KI Score</th>
+                    <th class="text-left">Klassifisering</th>
+                    <th class="text-left">Hoveddriver</th>
+                    <th class="text-right">Eksponering (€)</th>
+                    <th class="text-left">Anbefalt Aksjon</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr class="status-warning">
+                <td class="text-center">2026-08-25 23:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">28.3</td>
+                <td class="text-right">28.0</td>
+                <td class="text-right">+0.2</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.504</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>roll std 6h</td>
+                <td class="text-right">€9.4</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-25 22:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">27.5</td>
+                <td class="text-right">27.5</td>
+                <td class="text-right">+0.0</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.558</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>roll std 6h</td>
+                <td class="text-right">€0.0</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-25 21:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">28.4</td>
+                <td class="text-right">28.2</td>
+                <td class="text-right">+0.2</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.544</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>roll std 6h</td>
+                <td class="text-right">€8.0</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-25 20:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">28.3</td>
+                <td class="text-right">28.2</td>
+                <td class="text-right">+0.1</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.661</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>roll std 6h</td>
+                <td class="text-right">€5.1</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-25 19:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">29.8</td>
+                <td class="text-right">29.4</td>
+                <td class="text-right">+0.4</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.674</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>roll std 6h</td>
+                <td class="text-right">€24.4</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-25 18:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">29.6</td>
+                <td class="text-right">29.9</td>
+                <td class="text-right">-0.2</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.747</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>roll std 6h</td>
+                <td class="text-right">€14.8</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 17:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">29.5</td>
+                <td class="text-right">-29.5</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.883</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,794.3</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 16:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">30.7</td>
+                <td class="text-right">-30.7</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.888</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,830.7</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 15:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">27.9</td>
+                <td class="text-right">-27.9</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.891</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,628.4</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 14:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">27.5</td>
+                <td class="text-right">-27.5</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.881</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,540.4</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 13:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">27.5</td>
+                <td class="text-right">-27.5</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.870</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,572.9</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 12:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">27.5</td>
+                <td class="text-right">-27.5</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.897</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,507.6</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 11:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">27.7</td>
+                <td class="text-right">-27.7</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.953</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,555.5</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 10:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">29.7</td>
+                <td class="text-right">-29.7</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.979</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,664.7</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 09:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">30.9</td>
+                <td class="text-right">-30.9</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">1.000</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,734.3</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 08:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">29.7</td>
+                <td class="text-right">-29.7</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.948</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,767.6</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 07:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">30.4</td>
+                <td class="text-right">-30.4</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.979</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,750.3</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-critical">
+                <td class="text-center">2026-08-25 06:00:00</td>
+                <td><strong>Løkjelsvatn</strong></td>
+                <td class="text-right">0.0</td>
+                <td class="text-right">27.1</td>
+                <td class="text-right">-27.1</td>
+                <td class="text-center"><span class="badge">MEASUREMENT_OUT</span></td>
+                <td class="text-right">0.872</td>
+                <td><strong>MEASUREMENT_OUT</strong></td>
+                <td>avvik mw</td>
+                <td class="text-right">€1,388.2</td>
+                <td><small>Varsle driftssentral: Målepunkt nede. Send tekniker for fysisk inspeksjon.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-23 23:00:00</td>
+                <td><strong>Hjartdøla</strong></td>
+                <td class="text-right">61.7</td>
+                <td class="text-right">62.0</td>
+                <td class="text-right">-0.3</td>
+                <td class="text-center"><span class="badge">OK</span></td>
+                <td class="text-right">0.524</td>
+                <td><strong>UNEXPECTED_DEVIATION</strong></td>
+                <td>delta tilrenning</td>
+                <td class="text-right">€11.3</td>
+                <td><small>Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon før D+5.</small></td>
+            </tr>
+            <tr class="status-warning">
+                <td class="text-center">2026-08-21 16:00:00</td>
+                <td><strong>Hjartdøla</strong></td>
+                <td class="text-right">63.7</td>
+                <td class="text-right">65.7</td>
+                <td class="text-right">-2.0</td>
+                <td class="text-center"><span class="badge">SENSOR_DRIFT</span></td>
+                <td class="text-right">0.465</td>
+                <td><strong>SENSOR_DRIFT</strong></td>
+                <td>delta tilrenning</td>
+                <td class="text-right">€118.5</td>
+                <td><small>Kalibrer turbin-flowmåler og trykksensor. Avstem mot nominell virkningsgrad.</small></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ENERGY TRADER TAB CONTENT -->
+    <div class="tab-content" id="content-trd">
+        <h3>Ubalanse og spotpris per prisområde</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="text-left">Prisområde</th>
+                    <th class="text-left">Tilhørende Region</th>
+                    <th class="text-right">Faktisk Målt (MWh)</th>
+                    <th class="text-right">Meldt Volum (MWh)</th>
+                    <th class="text-right">Absolutt Ubalanse (MWh)</th>
+                    <th class="text-right">Snitt Spotpris (EUR/MWh)</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            <tr>
+                <td><strong>NO1</strong></td>
+                <td>Telemark</td>
+                <td class="text-right">76,494.6</td>
+                <td class="text-right">76,561.0</td>
+                <td class="text-right">296.4</td>
+                <td class="text-right">47.69</td>
+            </tr>
+            <tr>
+                <td><strong>NO1</strong></td>
+                <td>Vestland</td>
+                <td class="text-right">20,266.0</td>
+                <td class="text-right">20,646.7</td>
+                <td class="text-right">485.5</td>
+                <td class="text-right">47.69</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+# ==============================================================================
+# GitHub Pages & Web Interaction (Explicitly Included)
+# ==============================================================================
+!index.html
+!reports/
+!reports/*.html
+!reports/*.xlsx
+!assets/
+!assets/*
+!docs/
+!docs/*.md
+!data/*.csv
+
+# ==============================================================================
+# Nested Repositories / Submodules
+# ==============================================================================
+energicontroller/
+norwegian-electricity-analysis/
+
+# ==============================================================================
+# Python & Virtual Environments
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments & Environment Variables
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ==============================================================================
+# Jupyter Notebooks & Caches
+# ==============================================================================
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ==============================================================================
+# Temporary Lockfiles & Database WAL/Journals
+# ==============================================================================
+*.db-wal
+*.db-shm
+*.db-journal
+*.duckdb.wal
+*.duckdb.tmp
+*temp*.duckdb
+*_temp*.duckdb
+*_web_temp*.duckdb
+
+# ==============================================================================
+# Power BI (PBIP / PBIX) Temporary Files & Local Caches
+# ==============================================================================
+*.pbitmp
+*.abf
+*.pbix.cache
+*.pbix.temp
+**/definition/.pbi/localSettings.json
+**/definition/.pbi/cache.abf
+
+# ==============================================================================
+# IDEs & Code Editors
+# ==============================================================================
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# ==============================================================================
+# Operating System Artifacts
+# ==============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# ==============================================================================
+# Logs & Temporary Scratch Files
+# ==============================================================================
+*.log
+logs/
+temp/
+tmp/
+.cache/

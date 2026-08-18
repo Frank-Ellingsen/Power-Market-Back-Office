@@ -1,0 +1,18 @@
+model BackOfficeAnalytics
+	compatibilityLevel: 1600
+	culture: en-US
+
+	table FactProduction
+	table FactImbalance
+	table DimDate
+	table DimKraftverk
+	table DimFeiltype
+	table FactAnomaly
+
+	relationship FactProduction[kraftverk] -> DimKraftverk[kraftverk]
+	relationship FactImbalance[kraftverk] -> DimKraftverk[kraftverk]
+	relationship FactProduction[timestamp] -> DimDate[datetime]
+	relationship FactImbalance[timestamp] -> DimDate[datetime]
+	relationship FactProduction[sensor_status] -> DimFeiltype[feiltype]
+	relationship FactAnomaly[kraftverk] -> DimKraftverk[kraftverk]
+	relationship FactAnomaly[timestamp] -> DimDate[datetime]

@@ -1,0 +1,38 @@
+table DimKraftverk
+	lineageTag: d8e9f0a1-b2c3-4d5e-6f7a-8b9c0d1e2f3a
+
+	column kraftverk
+		dataType: string
+		lineageTag: e9f0a1b2-c3d4-5e6f-7a8b-9c0d1e2f3a4b
+		summarizeBy: none
+
+	column region
+		dataType: string
+		lineageTag: f0a1b2c3-d4e5-6f7a-8b9c-0d1e2f3a4b5c
+		summarizeBy: none
+
+	column effekt_mw
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
+		summarizeBy: none
+
+	column magasin_volum
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e
+		summarizeBy: none
+
+	column kraftverkstype
+		dataType: string
+		lineageTag: c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f
+		summarizeBy: none
+
+	partition Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sqlite.Database(File.Contents("C:\\Users\\frank\\Desktop\\Power Market BO\\sqlite\\backoffice.db")),
+			    Table = Source{[Name="DimKraftverk"]}[Data]
+			in
+			    Table

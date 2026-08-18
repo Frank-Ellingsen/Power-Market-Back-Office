@@ -1,0 +1,104 @@
+{
+  "model": {
+    "tables": [
+      {
+        "name": "DimPlant",
+        "columns": [
+          { "name": "PlantId", "dataType": "string", "isKey": true },
+          { "name": "Name", "dataType": "string" },
+          { "name": "Watercourse", "dataType": "string" },
+          { "name": "County", "dataType": "string" },
+          { "name": "PriceArea", "dataType": "string" },
+          { "name": "Type", "dataType": "string" },
+          { "name": "Share_percent", "dataType": "double" },
+          { "name": "MW", "dataType": "double" },
+          { "name": "Yearly_GWh", "dataType": "double" }
+        ]
+      },
+      {
+        "name": "DimPriceArea",
+        "columns": [
+          { "name": "PriceArea", "dataType": "string", "isKey": true },
+          { "name": "RegionName", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "DimRiver",
+        "columns": [
+          { "name": "Watercourse", "dataType": "string", "isKey": true },
+          { "name": "MainBasin", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "FactProduction",
+        "columns": [
+          { "name": "PlantId", "dataType": "string" },
+          { "name": "Year", "dataType": "int64" },
+          { "name": "Month", "dataType": "int64" },
+          { "name": "Scenario", "dataType": "string" },
+          { "name": "GWh", "dataType": "double" }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "fromTable": "DimPlant",
+        "fromColumn": "PlantId",
+        "toTable": "FactProduction",
+        "toColumn": "PlantId",
+        "cardinality": "oneToMany",
+        "direction": "single"
+      },
+      {
+        "fromTable": "DimPlant",
+        "fromColumn": "PriceArea",
+        "toTable": "DimPriceArea",
+        "toColumn": "PriceArea",
+        "cardinality": "oneToMany",
+        "direction": "single"
+      },
+      {
+        "fromTable": "DimPlant",
+        "fromColumn": "Watercourse",
+        "toTable": "DimRiver",
+        "toColumn": "Watercourse",
+        "cardinality": "oneToMany",
+        "direction": "single"
+      }
+    ],
+    "hierarchies": [
+      {
+        "name": "GeoHierarchy",
+        "table": "DimPlant",
+        "levels": ["PriceArea", "County", "Name"]
+      },
+      {
+        "name": "RiverHierarchy",
+        "table": "DimPlant",
+        "levels": ["MainBasin", "Watercourse", "Name"]
+      }
+    ],
+    "measures": [
+      {
+        "name": "Total GWh",
+        "expression": "SUM(FactProduction[GWh])"
+      },
+      {
+        "name": "Total MW",
+        "expression": "SUM(DimPlant[MW])"
+      },
+      {
+        "name": "GWh per MW",
+        "expression": "DIVIDE([Total GWh], [Total MW])"
+      },
+      {
+        "name": "Adjusted GWh",
+        "expression": "SUMX(FactProduction, FactProduction[GWh] * RELATED(DimPlant[Share_percent]) / 100)"
+      },
+      {
+        "name": "Adjusted GWh per MW",
+        "expression": "DIVIDE([Adjusted GWh], [Total MW])"
+      }
+    ]
+  }
+}

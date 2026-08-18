@@ -1,0 +1,44 @@
+{
+  "config": "{}",
+  "layout": {
+    "name": "BackOfficeAnalyticsReport",
+    "sections": [
+      {
+        "name": "Section_CFO",
+        "displayName": "CFO - Finans & Kontroll",
+        "visualContainers": [],
+        "config": "{}",
+        "filters": "[]",
+        "height": 720.0,
+        "width": 1280.0
+      },
+      {
+        "name": "Section_COO",
+        "displayName": "COO - Operasjonell Drift",
+        "visualContainers": [],
+        "config": "{}",
+        "filters": "[]",
+        "height": 720.0,
+        "width": 1280.0
+      },
+      {
+        "name": "Section_Eng",
+        "displayName": "Driftsingeniør - Teknisk & Sensorer",
+        "visualContainers": [],
+        "config": "{}",
+        "filters": "[]",
+        "height": 720.0,
+        "width": 1280.0
+      },
+      {
+        "name": "Section_Trd",
+        "displayName": "Krafthandel - Ubalanse & Spot",
+        "visualContainers": [],
+        "config": "{}",
+        "filters": "[]",
+        "height": 720.0,
+        "width": 1280.0
+      }
+    ]
+  }
+}

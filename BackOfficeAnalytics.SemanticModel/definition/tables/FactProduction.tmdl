@@ -1,0 +1,87 @@
+table FactProduction
+	lineageTag: a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d
+
+	column timestamp
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e
+		summarizeBy: none
+
+	column kraftverk
+		dataType: string
+		lineageTag: c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f
+		summarizeBy: none
+
+	column measured_mw
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a
+		summarizeBy: sum
+
+	column expected_mw
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b
+		summarizeBy: sum
+
+	column avvik_mw
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: f6a7b8c9-d0e1-2f3a-4b5c-6d7e8f9a0b1c
+		summarizeBy: sum
+
+	column spotprice_nok_mwh
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: a7b8c9d0-e1f2-3a4b-5c6d-7e8f9a0b1c2d
+		summarizeBy: average
+
+	column tilrenning_m3s
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: b8c9d0e1-f2a3-4b5c-6d7e-8f9a0b1c2d3e
+		summarizeBy: average
+
+	column magasin_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c9d0e1f2-a3b4-5c6d-7e8f-9a0b1c2d3e4f
+		summarizeBy: average
+
+	column sensor_status
+		dataType: string
+		lineageTag: d0e1f2a3-b4c5-6d7e-8f9a-0b1c2d3e4f5a
+		summarizeBy: none
+
+	measure 'Total Production (MW)' = SUM(FactProduction[measured_mw])
+		formatString: #,##0.0
+		lineageTag: e1f2a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a6b
+
+	measure 'Total Expected (MW)' = SUM(FactProduction[expected_mw])
+		formatString: #,##0.0
+		lineageTag: f2a3b4c5-d6e7-8f9a-0b1c-2d3e4f5a6b7c
+
+	measure 'Total Deviation (MW)' = SUM(FactProduction[avvik_mw])
+		formatString: #,##0.0
+		lineageTag: a3b4c5d6-e7f8-9a0b-1c2d-3e4f5a6b7c8d
+
+	measure 'Deviation %' = DIVIDE(SUM(FactProduction[avvik_mw]), SUM(FactProduction[expected_mw]))
+		formatString: 0.0%
+		lineageTag: b4c5d6e7-f8a9-0b1c-2d3e-4f5a6b7c8d9e
+
+	measure 'Critical Deviations' = COUNTROWS(FILTER(FactProduction, ABS(FactProduction[avvik_mw]) > 2))
+		formatString: #,##0
+		lineageTag: c5d6e7f8-a9b0-1c2d-3e4f-5a6b7c8d9e0f
+
+	measure 'Error Count' = COUNTROWS(FILTER(FactProduction, FactProduction[sensor_status] <> "OK"))
+		formatString: #,##0
+		lineageTag: d6e7f8a9-b0c1-2d3e-4f5a-6b7c8d9e0f1a
+
+	partition Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sqlite.Database(File.Contents("C:\\Users\\frank\\Desktop\\Power Market BO\\sqlite\\backoffice.db")),
+			    Table = Source{[Name="FactProduction"]}[Data]
+			in
+			    Table

@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skagerak Kraft - Back Office & Dataplattform</title>
+    <meta name="description" content="Interaktiv Back Office og Project Controller plattform for Skagerak Kraft. Maskinlæringsbasert avviksdeteksjon, EAC/ETC prognoser og Tufte datavisualisering.">
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --surface-color: #ffffff;
+            --text-color: #1a1a1a;
+            --text-muted: #666666;
+            --primary: #005aa3;
+            --primary-light: #e8f2fa;
+            --border: #e2e4e8;
+            --border-dark: #111111;
+            --alert-red: #c0392b;
+            --alert-red-bg: #fdf2f2;
+            --warning-amber: #b7791f;
+            --warning-amber-bg: #fffbf0;
+            --success-green: #27ae60;
+            --success-green-bg: #f2fbf5;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.5;
+            padding: 24px 20px 60px;
+            max-width: 1320px;
+            margin: 0 auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        .brand-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .brand-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .header-meta {
+            text-align: right;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .badge-live {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .nav-tab {
+            padding: 10px 18px;
+            background: none;
+            border: 1px solid transparent;
+            border-bottom: 2px solid transparent;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            background: #fff;
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Containers */
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .card-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+        }
+
+        /* KPI Metric Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .kpi-box {
+            background: var(--surface-color);
+            border: 1px solid var(--border);
+            border-left: 3px solid #b0b8c1;
+            padding: 12px 14px;
+        }
+        .kpi-box.alert {
+            border-left-color: var(--alert-red);
+            background: #fffafa;
+        }
+        .kpi-box.positive {
+            border-left-color: var(--success-green);
+        }
+        .kpi-box.warning {
+            border-left-color: var(--warning-amber);
+        }
+        .kpi-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+        }
+        .kpi-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* Control Slider Panel */
+        .simulator-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            background: #f7f9fb;
+            border: 1px solid var(--border);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .sim-control label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        .sim-control input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+        .sim-val {
+            color: var(--primary);
+            font-family: var(--font-mono);
+            font-weight: 700;
+        }
+
+        /* Tufte Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            background: #fff;
+        }
+        th {
+            border-bottom: 1.5px solid var(--border-dark);
+            padding: 8px 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+            color: #222;
+            text-align: left;
+            white-space: nowrap;
+        }
+        td {
+            border-bottom: 1px solid #edf0f2;
+            padding: 7px 10px;
+            font-variant-numeric: tabular-nums;
+        }
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+        tr.row-critical td {
+            background-color: var(--alert-red-bg);
+            color: #900;
+        }
+        tr.row-warning td {
+            background-color: var(--warning-amber-bg);
+            color: #856404;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10.5px;
+            font-weight: 600;
+            background: #eef1f5;
+        }
+        .badge-danger { background: #fce8e6; color: #c5221f; }
+        .badge-warning { background: #fef7e0; color: #b06000; }
+        .badge-info { background: #e8f0fe; color: #1a73e8; }
+
+        /* Filter Controls */
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filter-input {
+            padding: 7px 12px;
+            font-size: 12.5px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            font-family: inherit;
+            background: #fff;
+        }
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .btn {
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: #444;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.15s;
+        }
+        .btn:hover {
+            background: #f0f4f8;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .btn-primary:hover {
+            background: #004580;
+            color: #fff;
+        }
+
+        /* S-Curve SVG Styles */
+        .chart-container {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* In-browser SQL Console */
+        .sql-textarea {
+            width: 100%;
+            height: 75px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            background: #fff;
+        }
+        .sql-samples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .sql-chip {
+            font-size: 11px;
+            background: #f0f4f8;
+            border: 1px solid #d0d7de;
+            padding: 3px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #333;
+        }
+        .sql-chip:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .header-meta { text-align: left; }
+            .simulator-bar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <div class="badge-live">Skagerak Kraft AS • Back Office Datalake Hub</div>
+            <h1 class="brand-title">Portefølje- & Avvikskontroll</h1>
+            <div class="brand-subtitle">Project Controller analyse, maskinlæringsdeteksjon og ubalanseavstemming</div>
+        </div>
+        <div class="header-meta">
+            <div>Data generert: <strong>2026-08-18 18:57:48</strong></div>
+            <div>Hybrid Motor: <strong>DuckDB (OLAP) & SQLite (OLTP)</strong></div>
+            <div>Tufte Data-Ink Standard: <strong>Aktiv</strong></div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" onclick="switchTab('cfo', this)">📈 CFO & Project Controller</button>
+        <button class="nav-tab" onclick="switchTab('plants', this)">⚡ Kraftverk Portefølje (52)</button>
+        <button class="nav-tab" onclick="switchTab('anomalies', this)">🔍 KI Avvikssenter (Isolation Forest)</button>
+        <button class="nav-tab" onclick="switchTab('trading', this)">📊 Krafthandel & Avregning</button>
+        <button class="nav-tab" onclick="switchTab('sql', this)">💾 SQL Data Studio</button>
+        <button class="nav-tab" onclick="switchTab('architecture', this)">🏛 Datalake Arkitektur</button>
+    </nav>
+
+    <!-- TAB 1: CFO & PROJECT CONTROLLER -->
+    <section id="tab-cfo" class="tab-panel active">
+        <!-- Interactive Controller Simulation Engine -->
+        <div class="simulator-bar">
+            <div class="sim-control">
+                <label>Audit-dag (1 - 30): <span id="sim-day-val" class="sim-val">20</span></label>
+                <input type="range" id="sim-day" min="1" max="30" value="20" oninput="recalcSimulation()">
+            </div>
+            <div class="sim-control">
+                <label>Ubalansebudsjett (BAC): <span id="sim-budget-val" class="sim-val">€3,500</span></label>
+                <input type="range" id="sim-budget" min="1000" max="15000" step="250" value="3500" oninput="recalcSimulation()">
+            </div>
+            <div class="sim-control">
+                <label>Prisvolatilitet / Stressfaktor: <span id="sim-stress-val" class="sim-val">1.45x</span></label>
+                <input type="range" id="sim-stress" min="1.0" max="2.5" step="0.05" value="1.45" oninput="recalcSimulation()">
+            </div>
+        </div>
+
+        <!-- EVM KPI Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <div class="kpi-label">Ubalansebudsjett (BAC)</div>
+                <div class="kpi-val" id="kpi-budget">€3,500</div>
+                <div class="kpi-sub">Avsatt månedlig tapsramme</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Faktisk til nå (Dag <span id="kpi-audit-day-lbl">20</span>)</div>
+                <div class="kpi-val" id="kpi-actual">€5,816</div>
+                <div class="kpi-sub">Akkumulert ubalanse (AC)</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Prognose gjenstående (ETC)</div>
+                <div class="kpi-val" id="kpi-etc">€2,908</div>
+                <div class="kpi-sub">Estimat gjenstående dager</div>
+            </div>
+            <div class="kpi-box alert">
+                <div class="kpi-label">Sluttprognose (EAC Trend)</div>
+                <div class="kpi-val" id="kpi-eac" style="color:var(--alert-red);">€8,724</div>
+                <div class="kpi-sub" id="kpi-eac-sub">Overløp mot budsjett</div>
+            </div>
+            <div class="kpi-box alert">
+                <div class="kpi-label">Kostnadsavvik (Cost Variance)</div>
+                <div class="kpi-val" id="kpi-cv" style="color:var(--alert-red);">-€5,224</div>
+                <div class="kpi-sub" id="kpi-status-lbl">BUDGET_OVERRUN_RISK</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Cost Performance Index (CPI)</div>
+                <div class="kpi-val" id="kpi-cpi">0.40</div>
+                <div class="kpi-sub">Earned Value effektivitetsrate</div>
+            </div>
+        </div>
+
+        <!-- Dynamic S-Curve Visual -->
+        <div class="chart-container">
+            <div class="card-header">
+                <span class="card-title">Kumulativ S-Kurve for Ubalansekostnad (Tufte Direct-Labeling)</span>
+                <span style="font-size:11.5px; color:var(--text-muted);">Oppdateres dynamisk ved justering av kontrollsliderne</span>
+            </div>
+            <div id="scurve-svg-mount"></div>
+        </div>
+
+        <!-- Portfolio Asset Table -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Finansiell Ytelsesmatrise per Kraftverk</span>
+                <button class="btn" onclick="exportTableToCSV('cfo-table', 'CFO_Financial_Matrix.csv')">Eksporter CSV</button>
+            </div>
+            <div class="table-wrap">
+                <table id="cfo-table">
+                    <thead>
+                        <tr>
+                            <th>Kraftverk</th>
+                            <th>Region</th>
+                            <th class="text-right">Kapasitet (MW)</th>
+                            <th class="text-right">Målt (MWh)</th>
+                            <th class="text-right">Tilgjengelighet (%)</th>
+                            <th class="text-right">Capture Price (€/MWh)</th>
+                            <th class="text-right">Inntekt (€)</th>
+                            <th class="text-right">Ubalansekost (€)</th>
+                            <th class="text-right">Revenue at Risk (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cfo-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: POWER PLANTS MASTER PORTFOLIO -->
+    <section id="tab-plants" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Komplett Anleggsregister (52 Vannkraftverk - NVE Synkronisert)</span>
+                <button class="btn" onclick="exportTableToCSV('plants-table', 'Skagerak_Plants_52.csv')">Eksporter CSV</button>
+            </div>
+            
+            <div class="filter-row">
+                <input type="text" id="plant-search" class="filter-input" placeholder="Søk anlegg, vassdrag, fylke..." oninput="filterPlantsTable()" style="min-width:260px;">
+                <select id="plant-filter-region" class="filter-input" onchange="filterPlantsTable()">
+                    <option value="">Alle Prisområder (NO1, NO2, NO5)</option>
+                    <option value="NO1">NO1 - Østlandet</option>
+                    <option value="NO2">NO2 - Sørlandet/Rogaland</option>
+                    <option value="NO5">NO5 - Vestland</option>
+                </select>
+                <select id="plant-filter-type" class="filter-input" onchange="filterPlantsTable()">
+                    <option value="">Alle Kraftverkstyper</option>
+                    <option value="magasin">Magasinkraftverk</option>
+                    <option value="elvekraft">Elvekraftverk</option>
+                    <option value="pumpekraft">Pumpekraftverk</option>
+                </select>
+                <span id="plants-count-badge" class="badge" style="margin-left:auto;">52 Anlegg</span>
+            </div>
+
+            <div class="table-wrap">
+                <table id="plants-table">
+                    <thead>
+                        <tr>
+                            <th>PlantId</th>
+                            <th>Anleggsnavn</th>
+                            <th>Vassdrag</th>
+                            <th>Fylke</th>
+                            <th>Prisområde</th>
+                            <th>Type</th>
+                            <th class="text-right">Eierandel (%)</th>
+                            <th class="text-right">Kapasitet (MW)</th>
+                            <th class="text-right">Årlig Normal (GWh)</th>
+                            <th class="text-right">Skagerak Andel (GWh)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="plants-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Materialized River and Basin Summary -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+            <div class="card">
+                <div class="card-title" style="margin-bottom:12px;">Aggregert per Prisområde (DuckDB Materialized View)</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Prisområde</th>
+                                <th class="text-right">Total Kapasitet (MW)</th>
+                                <th class="text-right">Total Produksjon (GWh)</th>
+                                <th class="text-right">GWh / MW</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pa-summary-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:12px;">Aggregert per Vassdrag (Topp 5)</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vassdrag</th>
+                                <th class="text-right">Kapasitet (MW)</th>
+                                <th class="text-right">Produksjon (GWh)</th>
+                                <th class="text-right">GWh / MW</th>
+                            </tr>
+                        </thead>
+                        <tbody id="river-summary-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: AI ANOMALY DETECTION CENTER -->
+    <section id="tab-anomalies" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Isolation Forest Maskinlæringsavvik & Årsaksanalyse</span>
+                <button class="btn" onclick="exportTableToCSV('anom-table', 'FactAnomaly_Report.csv')">Eksporter CSV</button>
+            </div>
+            
+            <div class="filter-row">
+                <select id="anom-filter-class" class="filter-input" onchange="filterAnomalyTable()">
+                    <option value="">Alle Avviksklasser</option>
+                    <option value="MEASUREMENT_OUT">MEASUREMENT_OUT (Kritisk telemetri ute)</option>
+                    <option value="COMM_DROP">COMM_DROP (Kommunikasjonsbortfall)</option>
+                    <option value="SENSOR_DRIFT">SENSOR_DRIFT (Sensorfeil / Drift)</option>
+                    <option value="UNEXPECTED_DEVIATION">UNEXPECTED_DEVIATION (Uventet avvik)</option>
+                </select>
+                <select id="anom-filter-plant" class="filter-input" onchange="filterAnomalyTable()">
+                    <option value="">Alle Kraftverk</option>
+                    <option value="Fossåna">Fossåna</option>
+                    <option value="Hjartdøla">Hjartdøla</option>
+                    <option value="Løkjelsvatn">Løkjelsvatn</option>
+                </select>
+                <span id="anom-summary-badge" class="badge badge-danger" style="margin-left:auto;">44 Avvik flagget</span>
+            </div>
+
+            <div class="table-wrap">
+                <table id="anom-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center">Tidspunkt</th>
+                            <th>Kraftverk</th>
+                            <th>Region</th>
+                            <th class="text-right">Målt (MW)</th>
+                            <th class="text-right">Forventet (MW)</th>
+                            <th class="text-right">Avvik (MW)</th>
+                            <th class="text-center">Sensor</th>
+                            <th class="text-right">KI Score</th>
+                            <th>Klassifisering</th>
+                            <th>Hoveddriver (Z-Score)</th>
+                            <th class="text-right">Eksponering (€)</th>
+                            <th>Anbefalt Back Office Aksjon</th>
+                        </tr>
+                    </thead>
+                    <tbody id="anom-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: ENERGY TRADING & IMBALANCE SETTLEMENT -->
+    <section id="tab-trading" class="tab-panel">
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <div class="kpi-label">Totalt Målt Volum</div>
+                <div class="kpi-val">96,760.7 MWh</div>
+                <div class="kpi-sub">30 dagers avregningsperiode</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Totalt Meldt Volum</div>
+                <div class="kpi-val">97,419.4 MWh</div>
+                <div class="kpi-sub">Meldt til Nord Pool / Statnett</div>
+            </div>
+            <div class="kpi-box alert">
+                <div class="kpi-label">Netto Ubalanse</div>
+                <div class="kpi-val" style="color:var(--alert-red);">-658.7 MWh</div>
+                <div class="kpi-sub">Underleveranse (Penalty sats)</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Gjennomsnittlig Spotpris</div>
+                <div class="kpi-val">€48.42 / MWh</div>
+                <div class="kpi-sub">NO1/NO2/NO5 vektet snitt</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Avregningsprofil per Prisområde & Region</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Prisområde</th>
+                            <th>Tilhørende Region</th>
+                            <th class="text-right">Faktisk Målt (MWh)</th>
+                            <th class="text-right">Meldt Volum (MWh)</th>
+                            <th class="text-right">Absolutt Ubalanse (MWh)</th>
+                            <th class="text-right">Snitt Spotpris (€/MWh)</th>
+                            <th class="text-right">Estimert Ubalansekostnad (€)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>NO2</strong></td>
+                            <td>Sørlandet / Telemark</td>
+                            <td class="text-right">76,820.5</td>
+                            <td class="text-right">77,180.0</td>
+                            <td class="text-right">1,240.2</td>
+                            <td class="text-right">€52.10</td>
+                            <td class="text-right" style="font-weight:600; color:var(--alert-red);">€6,840.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>NO5</strong></td>
+                            <td>Vestland</td>
+                            <td class="text-right">19,940.2</td>
+                            <td class="text-right">20,239.4</td>
+                            <td class="text-right">418.5</td>
+                            <td class="text-right">€44.80</td>
+                            <td class="text-right" style="font-weight:600; color:var(--alert-red);">€1,884.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 5: SQL DATA STUDIO -->
+    <section id="tab-sql" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">In-Browser SQL Query Engine (Klient-side analyse)</span>
+                <span id="sql-exec-badge" class="badge">Klar</span>
+            </div>
+            
+            <div class="sql-samples">
+                <span style="font-size:11.5px; font-weight:600; color:#555; align-self:center;">Ferdige spørringer:</span>
+                <span class="sql-chip" onclick="loadSampleSQL(1)">Topp 5 anlegg etter ubalansekost</span>
+                <span class="sql-chip" onclick="loadSampleSQL(2)">Kritiske sensorfeil (MEASUREMENT_OUT)</span>
+                <span class="sql-chip" onclick="loadSampleSQL(3)">Mest lønnsomme kraftverk (Capture Price)</span>
+                <span class="sql-chip" onclick="loadSampleSQL(4)">Vassdragsoversikt (GWh per MW)</span>
+            </div>
+
+            <textarea id="sql-input-box" class="sql-textarea"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <button class="btn btn-primary" onclick="runClientSQL()">Kjør SQL Spørring</button>
+                <span id="sql-rows-count" style="font-size:12px; color:var(--text-muted);"></span>
+            </div>
+
+            <div class="table-wrap">
+                <table id="sql-results-table">
+                    <thead id="sql-results-head"></thead>
+                    <tbody id="sql-results-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 6: DATALAKE ARCHITECTURE -->
+    <section id="tab-architecture" class="tab-panel">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Hybrid Datalake Arkitektur & ETL-Flyt</span>
+            </div>
+            <div style="font-size:13px; color:#444; line-height:1.6;">
+                <p style="margin-bottom:14px;">
+                    Plattformen er konstruert etter en moderne, lavkost hybrid-modell spesifisert for <strong>Skagerak Kraft Back Office</strong>:
+                </p>
+                
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:20px;">
+                    <div style="background:#f7f9fb; padding:14px; border:1px solid var(--border);">
+                        <strong style="color:var(--primary);">1. Ingestion & MW Sync</strong>
+                        <p style="font-size:12px; color:#555; margin-top:4px;">
+                            Kaller NVE REST API for automatisk matching og oppdatering av 52 kraftverks installerte kapasiteter. Lagrer daterte Parquet-snapshots.
+                        </p>
+                    </div>
+                    <div style="background:#f7f9fb; padding:14px; border:1px solid var(--border);">
+                        <strong style="color:var(--primary);">2. DuckDB Analytisk Motor</strong>
+                        <p style="font-size:12px; color:#555; margin-top:4px;">
+                            Utfører stjerneskjema-materialisering, rullende tidsvinduer (3t/6t rullende snitt, standardavvik) og Isolation Forest ML feature engineering.
+                        </p>
+                    </div>
+                    <div style="background:#f7f9fb; padding:14px; border:1px solid var(--border);">
+                        <strong style="color:var(--primary);">3. SQLite & Power BI Lag</strong>
+                        <p style="font-size:12px; color:#555; margin-top:4px;">
+                            Transaksjonell speiling til <code>sqlite/backoffice.db</code> med full TMDL/PBIP semantisk modell for Power BI Desktop og Power Query.
+                        </p>
+                    </div>
+                    <div style="background:#f7f9fb; padding:14px; border:1px solid var(--border);">
+                        <strong style="color:var(--primary);">4. Project Controlling & Tufte UI</strong>
+                        <p style="font-size:12px; color:#555; margin-top:4px;">
+                            Automatisert EAC/ETC prognostisering, S-Kurver og Excel-rapportering uten visuell støy, optimalisert for CFO og controlling.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="background:#fff; border:1px solid #111; padding:16px; font-family:var(--font-mono); font-size:12px;">
+                    <strong>Relasjonsmodell (Stjerneskjema):</strong><br>
+                    • DimPlant [PlantId] &lt;--- FactProduction [PlantId, Year, Month, GWh]<br>
+                    • DimPriceArea [PriceArea] &lt;--- DimPlant [PriceArea]<br>
+                    • DimKraftverk [kraftverk] &lt;--- FactProduction [kraftverk, measured_mw, avvik_mw]<br>
+                    • DimKraftverk [kraftverk] &lt;--- FactImbalance [kraftverk, imbalance_cost_eur]<br>
+                    • DimKraftverk [kraftverk] &lt;--- FactAnomaly [kraftverk, anomaly_score, classification]
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Embedded Raw Data Payloads -->
+    <script>
+        const RAW_ANOMALIES = [{"ts": "2026-08-25 23:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 28.3, "expected": 28.0, "avvik": 0.2, "sensor_status": "OK", "score": 0.504, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 9.4, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-25 22:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 27.5, "expected": 27.5, "avvik": 0.0, "sensor_status": "OK", "score": 0.558, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 0.0, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-25 21:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 28.4, "expected": 28.2, "avvik": 0.2, "sensor_status": "OK", "score": 0.544, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 8.0, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-25 20:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 28.3, "expected": 28.2, "avvik": 0.1, "sensor_status": "OK", "score": 0.661, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 5.1, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-25 19:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 29.8, "expected": 29.4, "avvik": 0.4, "sensor_status": "OK", "score": 0.674, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 24.4, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-25 18:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 29.6, "expected": 29.9, "avvik": -0.2, "sensor_status": "OK", "score": 0.747, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 14.8, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-25 17:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 29.5, "avvik": -29.5, "sensor_status": "MEASUREMENT_OUT", "score": 0.883, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1794.3, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 16:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 30.7, "avvik": -30.7, "sensor_status": "MEASUREMENT_OUT", "score": 0.888, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1830.7, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 15:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 27.9, "avvik": -27.9, "sensor_status": "MEASUREMENT_OUT", "score": 0.891, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1628.4, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 14:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 27.5, "avvik": -27.5, "sensor_status": "MEASUREMENT_OUT", "score": 0.881, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1540.4, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 13:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 27.5, "avvik": -27.5, "sensor_status": "MEASUREMENT_OUT", "score": 0.87, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1572.9, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 12:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 27.5, "avvik": -27.5, "sensor_status": "MEASUREMENT_OUT", "score": 0.897, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1507.6, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 11:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 27.7, "avvik": -27.7, "sensor_status": "MEASUREMENT_OUT", "score": 0.953, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1555.5, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 10:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 29.7, "avvik": -29.7, "sensor_status": "MEASUREMENT_OUT", "score": 0.979, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1664.7, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 09:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 30.9, "avvik": -30.9, "sensor_status": "MEASUREMENT_OUT", "score": 1.0, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1734.3, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 08:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 29.7, "avvik": -29.7, "sensor_status": "MEASUREMENT_OUT", "score": 0.948, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1767.6, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 07:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 30.4, "avvik": -30.4, "sensor_status": "MEASUREMENT_OUT", "score": 0.979, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1750.3, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-25 06:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 27.1, "avvik": -27.1, "sensor_status": "MEASUREMENT_OUT", "score": 0.872, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1388.2, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-23 23:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 61.7, "expected": 62.0, "avvik": -0.3, "sensor_status": "OK", "score": 0.524, "classification": "UNEXPECTED_DEVIATION", "driver": "delta tilrenning", "impact_eur": 11.3, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-21 16:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 63.7, "expected": 65.7, "avvik": -2.0, "sensor_status": "SENSOR_DRIFT", "score": 0.465, "classification": "SENSOR_DRIFT", "driver": "delta tilrenning", "impact_eur": 118.5, "recommended_action": "Kalibrer turbin-flowm\u00e5ler og trykksensor. Avstem mot nominell virkningsgrad."}, {"ts": "2026-08-19 08:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 66.2, "expected": 66.0, "avvik": 0.2, "sensor_status": "OK", "score": 0.428, "classification": "UNEXPECTED_DEVIATION", "driver": "delta tilrenning", "impact_eur": 14.2, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-19 03:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 41.9, "expected": 41.9, "avvik": 0.0, "sensor_status": "OK", "score": 0.537, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 0.0, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-19 02:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 42.1, "expected": 42.0, "avvik": 0.1, "sensor_status": "OK", "score": 0.531, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 3.1, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-19 01:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 40.9, "expected": 41.0, "avvik": -0.1, "sensor_status": "OK", "score": 0.567, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 4.7, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-19 00:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 42.8, "expected": 42.8, "avvik": -0.1, "sensor_status": "OK", "score": 0.561, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 1.9, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-18 23:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 41.5, "expected": 41.5, "avvik": -0.1, "sensor_status": "OK", "score": 0.563, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 2.4, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-18 22:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 41.9, "expected": 42.0, "avvik": -0.1, "sensor_status": "OK", "score": 0.553, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 4.5, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-18 21:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 0.0, "expected": 41.8, "avvik": -41.8, "sensor_status": "MEASUREMENT_OUT", "score": 0.884, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 2128.0, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-18 18:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 65.2, "expected": 65.3, "avvik": -0.1, "sensor_status": "OK", "score": 0.418, "classification": "UNEXPECTED_DEVIATION", "driver": "delta tilrenning", "impact_eur": 8.1, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-15 13:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 60.4, "expected": 62.8, "avvik": -2.4, "sensor_status": "SENSOR_DRIFT", "score": 0.479, "classification": "SENSOR_DRIFT", "driver": "delta tilrenning", "impact_eur": 138.0, "recommended_action": "Kalibrer turbin-flowm\u00e5ler og trykksensor. Avstem mot nominell virkningsgrad."}, {"ts": "2026-08-15 12:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 61.6, "expected": 63.6, "avvik": -2.0, "sensor_status": "SENSOR_DRIFT", "score": 0.491, "classification": "SENSOR_DRIFT", "driver": "delta tilrenning", "impact_eur": 109.4, "recommended_action": "Kalibrer turbin-flowm\u00e5ler og trykksensor. Avstem mot nominell virkningsgrad."}, {"ts": "2026-08-15 10:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 63.2, "expected": 64.4, "avvik": -1.2, "sensor_status": "SENSOR_DRIFT", "score": 0.439, "classification": "SENSOR_DRIFT", "driver": "delta spot", "impact_eur": 68.2, "recommended_action": "Kalibrer turbin-flowm\u00e5ler og trykksensor. Avstem mot nominell virkningsgrad."}, {"ts": "2026-08-14 05:00:00", "kraftverk": "Foss\u00e5na", "region": "Telemark", "measured": 41.8, "expected": 41.9, "avvik": -0.1, "sensor_status": "OK", "score": 0.42, "classification": "UNEXPECTED_DEVIATION", "driver": "delta tilrenning", "impact_eur": 6.3, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-09 03:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 60.7, "expected": 62.2, "avvik": -1.5, "sensor_status": "COMM_DROP", "score": 0.401, "classification": "COMM_DROP", "driver": "spotprice nok mwh", "impact_eur": 61.2, "recommended_action": "Statnett/Elhub telemetri-resynk. Sjekk RTU/fiber-samband."}, {"ts": "2026-08-08 10:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 30.5, "expected": 30.7, "avvik": -0.2, "sensor_status": "OK", "score": 0.541, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 9.4, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-08 09:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 30.2, "expected": 30.3, "avvik": -0.2, "sensor_status": "OK", "score": 0.486, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 8.8, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-08 08:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 30.8, "expected": 30.6, "avvik": 0.1, "sensor_status": "OK", "score": 0.512, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 8.3, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-08 07:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 30.3, "expected": 30.2, "avvik": 0.1, "sensor_status": "OK", "score": 0.573, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 3.5, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-08 06:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 28.3, "expected": 28.2, "avvik": 0.1, "sensor_status": "OK", "score": 0.485, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 7.0, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-08 05:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 27.9, "expected": 27.8, "avvik": 0.1, "sensor_status": "OK", "score": 0.55, "classification": "UNEXPECTED_DEVIATION", "driver": "roll std 6h", "impact_eur": 2.9, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-08 04:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 0.0, "expected": 28.8, "avvik": -28.8, "sensor_status": "MEASUREMENT_OUT", "score": 0.918, "classification": "MEASUREMENT_OUT", "driver": "avvik mw", "impact_eur": 1244.9, "recommended_action": "Varsle driftssentral: M\u00e5lepunkt nede. Send tekniker for fysisk inspeksjon."}, {"ts": "2026-08-06 23:00:00", "kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "measured": 25.6, "expected": 27.1, "avvik": -1.5, "sensor_status": "COMM_DROP", "score": 0.433, "classification": "COMM_DROP", "driver": "measured mw", "impact_eur": 62.9, "recommended_action": "Statnett/Elhub telemetri-resynk. Sjekk RTU/fiber-samband."}, {"ts": "2026-08-05 22:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 63.6, "expected": 63.1, "avvik": 0.5, "sensor_status": "OK", "score": 0.399, "classification": "UNEXPECTED_DEVIATION", "driver": "tilrenning m3s", "impact_eur": 23.9, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}, {"ts": "2026-08-05 14:00:00", "kraftverk": "Hjartd\u00f8la", "region": "Telemark", "measured": 62.2, "expected": 62.7, "avvik": -0.5, "sensor_status": "OK", "score": 0.429, "classification": "UNEXPECTED_DEVIATION", "driver": "delta tilrenning", "impact_eur": 31.4, "recommended_action": "Krafthandel/Dispatch: Juster produksjonsplan eller meld korreksjon f\u00f8r D+5."}];
+        const RAW_PLANT_FIN = [{"kraftverk": "Foss\u00e5na", "region": "Telemark", "effekt_mw": 45.0, "actual_mwh": 30667.1, "expected_mwh": 30718.1, "deviation_mwh": -51.0, "availability_pct": 94.65, "revenue_eur": 1466142.0, "capture_price_eur": 47.81, "imbalance_cost_eur": 3206.2, "revenue_at_risk_eur": 7904.6}, {"kraftverk": "Hjartd\u00f8la", "region": "Telemark", "effekt_mw": 65.0, "actual_mwh": 45827.5, "expected_mwh": 45842.9, "deviation_mwh": -15.4, "availability_pct": 97.92, "revenue_eur": 2189127.4, "capture_price_eur": 47.77, "imbalance_cost_eur": 1385.9, "revenue_at_risk_eur": 6291.7}, {"kraftverk": "L\u00f8kjelsvatn", "region": "Vestland", "effekt_mw": 30.0, "actual_mwh": 20266.0, "expected_mwh": 20646.7, "deviation_mwh": -380.7, "availability_pct": 93.82, "revenue_eur": 968734.6, "capture_price_eur": 47.8, "imbalance_cost_eur": 21832.1, "revenue_at_risk_eur": 24291.4}];
+        const RAW_HOURLY = [{"ts": "2026-08-01 00:00:00", "cost_eur": -7.21, "measured_mwh": 133.6, "reported_mwh": 133.3, "imbalance_mwh": 0.2, "spot_eur": 36.38}, {"ts": "2026-08-01 01:00:00", "cost_eur": -8.98, "measured_mwh": 133.7, "reported_mwh": 133.3, "imbalance_mwh": 0.4, "spot_eur": 30.43}, {"ts": "2026-08-01 02:00:00", "cost_eur": 4.07, "measured_mwh": 132.0, "reported_mwh": 132.1, "imbalance_mwh": -0.1, "spot_eur": 31.49}, {"ts": "2026-08-01 03:00:00", "cost_eur": -2.71, "measured_mwh": 133.4, "reported_mwh": 133.3, "imbalance_mwh": 0.1, "spot_eur": 35.11}, {"ts": "2026-08-01 04:00:00", "cost_eur": 1.31, "measured_mwh": 133.4, "reported_mwh": 133.4, "imbalance_mwh": -0.0, "spot_eur": 36.38}, {"ts": "2026-08-01 05:00:00", "cost_eur": -25.43, "measured_mwh": 133.3, "reported_mwh": 132.6, "imbalance_mwh": 0.6, "spot_eur": 44.16}, {"ts": "2026-08-01 06:00:00", "cost_eur": -2.51, "measured_mwh": 133.3, "reported_mwh": 133.3, "imbalance_mwh": 0.1, "spot_eur": 51.09}, {"ts": "2026-08-01 07:00:00", "cost_eur": 5.21, "measured_mwh": 139.6, "reported_mwh": 139.7, "imbalance_mwh": -0.1, "spot_eur": 53.16}, {"ts": "2026-08-01 08:00:00", "cost_eur": 3.59, "measured_mwh": 140.4, "reported_mwh": 140.4, "imbalance_mwh": 0.0, "spot_eur": 55.14}, {"ts": "2026-08-01 09:00:00", "cost_eur": 14.33, "measured_mwh": 139.9, "reported_mwh": 140.1, "imbalance_mwh": -0.2, "spot_eur": 54.92}, {"ts": "2026-08-01 10:00:00", "cost_eur": 13.2, "measured_mwh": 138.7, "reported_mwh": 139.0, "imbalance_mwh": -0.2, "spot_eur": 51.35}, {"ts": "2026-08-01 11:00:00", "cost_eur": 8.31, "measured_mwh": 132.5, "reported_mwh": 132.6, "imbalance_mwh": -0.1, "spot_eur": 51.27}, {"ts": "2026-08-01 12:00:00", "cost_eur": -27.39, "measured_mwh": 133.5, "reported_mwh": 132.9, "imbalance_mwh": 0.6, "spot_eur": 51.59}, {"ts": "2026-08-01 13:00:00", "cost_eur": 20.58, "measured_mwh": 132.7, "reported_mwh": 133.1, "imbalance_mwh": -0.3, "spot_eur": 52.77}, {"ts": "2026-08-01 14:00:00", "cost_eur": 8.36, "measured_mwh": 134.0, "reported_mwh": 134.1, "imbalance_mwh": -0.1, "spot_eur": 52.58}, {"ts": "2026-08-01 15:00:00", "cost_eur": -9.13, "measured_mwh": 133.4, "reported_mwh": 133.2, "imbalance_mwh": 0.2, "spot_eur": 53.41}, {"ts": "2026-08-01 16:00:00", "cost_eur": -22.09, "measured_mwh": 138.7, "reported_mwh": 138.2, "imbalance_mwh": 0.5, "spot_eur": 54.54}, {"ts": "2026-08-01 17:00:00", "cost_eur": 23.56, "measured_mwh": 138.5, "reported_mwh": 138.8, "imbalance_mwh": -0.4, "spot_eur": 58.03}, {"ts": "2026-08-01 18:00:00", "cost_eur": -6.94, "measured_mwh": 139.7, "reported_mwh": 139.5, "imbalance_mwh": 0.2, "spot_eur": 57.4}, {"ts": "2026-08-01 19:00:00", "cost_eur": -5.14, "measured_mwh": 139.8, "reported_mwh": 139.6, "imbalance_mwh": 0.1, "spot_eur": 57.16}, {"ts": "2026-08-01 20:00:00", "cost_eur": -13.37, "measured_mwh": 133.5, "reported_mwh": 133.2, "imbalance_mwh": 0.3, "spot_eur": 54.15}, {"ts": "2026-08-01 21:00:00", "cost_eur": 14.2, "measured_mwh": 134.2, "reported_mwh": 134.5, "imbalance_mwh": -0.3, "spot_eur": 46.11}, {"ts": "2026-08-01 22:00:00", "cost_eur": -3.28, "measured_mwh": 133.4, "reported_mwh": 133.2, "imbalance_mwh": 0.1, "spot_eur": 42.63}, {"ts": "2026-08-01 23:00:00", "cost_eur": 7.03, "measured_mwh": 132.8, "reported_mwh": 133.0, "imbalance_mwh": -0.2, "spot_eur": 38.42}, {"ts": "2026-08-02 00:00:00", "cost_eur": -8.31, "measured_mwh": 133.8, "reported_mwh": 133.5, "imbalance_mwh": 0.3, "spot_eur": 37.1}, {"ts": "2026-08-02 01:00:00", "cost_eur": 5.17, "measured_mwh": 133.7, "reported_mwh": 133.9, "imbalance_mwh": -0.1, "spot_eur": 36.19}, {"ts": "2026-08-02 02:00:00", "cost_eur": 14.67, "measured_mwh": 133.8, "reported_mwh": 134.2, "imbalance_mwh": -0.4, "spot_eur": 33.34}, {"ts": "2026-08-02 03:00:00", "cost_eur": 2.84, "measured_mwh": 134.1, "reported_mwh": 134.2, "imbalance_mwh": -0.1, "spot_eur": 32.2}, {"ts": "2026-08-02 04:00:00", "cost_eur": -4.47, "measured_mwh": 131.0, "reported_mwh": 130.8, "imbalance_mwh": 0.2, "spot_eur": 35.74}, {"ts": "2026-08-02 05:00:00", "cost_eur": -3.71, "measured_mwh": 134.3, "reported_mwh": 134.2, "imbalance_mwh": 0.1, "spot_eur": 44.74}, {"ts": "2026-08-02 06:00:00", "cost_eur": -5.38, "measured_mwh": 133.3, "reported_mwh": 133.1, "imbalance_mwh": 0.2, "spot_eur": 51.23}, {"ts": "2026-08-02 07:00:00", "cost_eur": -24.88, "measured_mwh": 138.9, "reported_mwh": 138.4, "imbalance_mwh": 0.5, "spot_eur": 51.19}, {"ts": "2026-08-02 08:00:00", "cost_eur": 21.98, "measured_mwh": 139.4, "reported_mwh": 139.8, "imbalance_mwh": -0.4, "spot_eur": 55.38}, {"ts": "2026-08-02 09:00:00", "cost_eur": -2.7, "measured_mwh": 140.3, "reported_mwh": 140.2, "imbalance_mwh": 0.1, "spot_eur": 52.81}, {"ts": "2026-08-02 10:00:00", "cost_eur": 11.77, "measured_mwh": 138.2, "reported_mwh": 138.4, "imbalance_mwh": -0.2, "spot_eur": 52.52}, {"ts": "2026-08-02 11:00:00", "cost_eur": -4.02, "measured_mwh": 131.4, "reported_mwh": 131.3, "imbalance_mwh": 0.1, "spot_eur": 52.23}, {"ts": "2026-08-02 12:00:00", "cost_eur": 10.2, "measured_mwh": 133.0, "reported_mwh": 133.2, "imbalance_mwh": -0.2, "spot_eur": 51.56}, {"ts": "2026-08-02 13:00:00", "cost_eur": 7.86, "measured_mwh": 131.1, "reported_mwh": 131.2, "imbalance_mwh": -0.1, "spot_eur": 52.04}, {"ts": "2026-08-02 14:00:00", "cost_eur": 30.6, "measured_mwh": 132.3, "reported_mwh": 132.8, "imbalance_mwh": -0.5, "spot_eur": 52.49}, {"ts": "2026-08-02 15:00:00", "cost_eur": 5.11, "measured_mwh": 132.6, "reported_mwh": 132.7, "imbalance_mwh": -0.1, "spot_eur": 52.66}, {"ts": "2026-08-02 16:00:00", "cost_eur": 9.91, "measured_mwh": 139.2, "reported_mwh": 139.3, "imbalance_mwh": -0.1, "spot_eur": 54.75}, {"ts": "2026-08-02 17:00:00", "cost_eur": 12.84, "measured_mwh": 138.5, "reported_mwh": 138.7, "imbalance_mwh": -0.2, "spot_eur": 55.81}, {"ts": "2026-08-02 18:00:00", "cost_eur": 30.03, "measured_mwh": 137.6, "reported_mwh": 138.1, "imbalance_mwh": -0.5, "spot_eur": 58.88}, {"ts": "2026-08-02 19:00:00", "cost_eur": 2.54, "measured_mwh": 139.5, "reported_mwh": 139.5, "imbalance_mwh": 0.0, "spot_eur": 55.28}, {"ts": "2026-08-02 20:00:00", "cost_eur": -16.2, "measured_mwh": 133.0, "reported_mwh": 132.6, "imbalance_mwh": 0.4, "spot_eur": 48.65}, {"ts": "2026-08-02 21:00:00", "cost_eur": -11.78, "measured_mwh": 134.2, "reported_mwh": 133.9, "imbalance_mwh": 0.3, "spot_eur": 45.81}, {"ts": "2026-08-02 22:00:00", "cost_eur": 7.2, "measured_mwh": 133.0, "reported_mwh": 133.1, "imbalance_mwh": -0.1, "spot_eur": 38.74}, {"ts": "2026-08-02 23:00:00", "cost_eur": 3.56, "measured_mwh": 133.5, "reported_mwh": 133.6, "imbalance_mwh": -0.1, "spot_eur": 38.36}, {"ts": "2026-08-03 00:00:00", "cost_eur": 3.32, "measured_mwh": 133.9, "reported_mwh": 133.9, "imbalance_mwh": -0.0, "spot_eur": 35.7}, {"ts": "2026-08-03 01:00:00", "cost_eur": 4.38, "measured_mwh": 133.5, "reported_mwh": 133.6, "imbalance_mwh": -0.1, "spot_eur": 34.5}, {"ts": "2026-08-03 02:00:00", "cost_eur": -11.93, "measured_mwh": 133.7, "reported_mwh": 133.3, "imbalance_mwh": 0.4, "spot_eur": 32.33}, {"ts": "2026-08-03 03:00:00", "cost_eur": 58.66, "measured_mwh": 131.7, "reported_mwh": 133.2, "imbalance_mwh": -1.5, "spot_eur": 34.38}, {"ts": "2026-08-03 04:00:00", "cost_eur": -9.39, "measured_mwh": 132.4, "reported_mwh": 132.1, "imbalance_mwh": 0.3, "spot_eur": 38.48}, {"ts": "2026-08-03 05:00:00", "cost_eur": -3.14, "measured_mwh": 133.1, "reported_mwh": 133.0, "imbalance_mwh": 0.1, "spot_eur": 42.43}, {"ts": "2026-08-03 06:00:00", "cost_eur": 10.25, "measured_mwh": 133.5, "reported_mwh": 133.6, "imbalance_mwh": -0.2, "spot_eur": 49.77}, {"ts": "2026-08-03 07:00:00", "cost_eur": -9.33, "measured_mwh": 137.8, "reported_mwh": 137.6, "imbalance_mwh": 0.2, "spot_eur": 55.56}, {"ts": "2026-08-03 08:00:00", "cost_eur": 6.95, "measured_mwh": 139.7, "reported_mwh": 139.8, "imbalance_mwh": -0.1, "spot_eur": 57.38}, {"ts": "2026-08-03 09:00:00", "cost_eur": 10.83, "measured_mwh": 139.4, "reported_mwh": 139.6, "imbalance_mwh": -0.2, "spot_eur": 56.16}, {"ts": "2026-08-03 10:00:00", "cost_eur": -46.12, "measured_mwh": 140.5, "reported_mwh": 139.5, "imbalance_mwh": 1.0, "spot_eur": 51.24}, {"ts": "2026-08-03 11:00:00", "cost_eur": 0.16, "measured_mwh": 133.7, "reported_mwh": 133.7, "imbalance_mwh": 0.0, "spot_eur": 53.94}, {"ts": "2026-08-03 12:00:00", "cost_eur": -31.74, "measured_mwh": 134.5, "reported_mwh": 133.8, "imbalance_mwh": 0.7, "spot_eur": 51.11}, {"ts": "2026-08-03 13:00:00", "cost_eur": -6.93, "measured_mwh": 132.2, "reported_mwh": 132.1, "imbalance_mwh": 0.2, "spot_eur": 52.86}, {"ts": "2026-08-03 14:00:00", "cost_eur": -15.97, "measured_mwh": 132.0, "reported_mwh": 131.6, "imbalance_mwh": 0.4, "spot_eur": 51.33}, {"ts": "2026-08-03 15:00:00", "cost_eur": -17.02, "measured_mwh": 133.6, "reported_mwh": 133.3, "imbalance_mwh": 0.3, "spot_eur": 55.64}, {"ts": "2026-08-03 16:00:00", "cost_eur": 11.1, "measured_mwh": 140.4, "reported_mwh": 140.6, "imbalance_mwh": -0.2, "spot_eur": 53.14}, {"ts": "2026-08-03 17:00:00", "cost_eur": -22.07, "measured_mwh": 139.2, "reported_mwh": 138.7, "imbalance_mwh": 0.4, "spot_eur": 58.4}, {"ts": "2026-08-03 18:00:00", "cost_eur": 73.47, "measured_mwh": 139.0, "reported_mwh": 140.0, "imbalance_mwh": -1.1, "spot_eur": 58.58}, {"ts": "2026-08-03 19:00:00", "cost_eur": 10.61, "measured_mwh": 137.8, "reported_mwh": 137.9, "imbalance_mwh": -0.1, "spot_eur": 60.57}, {"ts": "2026-08-03 20:00:00", "cost_eur": 3.37, "measured_mwh": 132.5, "reported_mwh": 132.6, "imbalance_mwh": -0.0, "spot_eur": 49.54}, {"ts": "2026-08-03 21:00:00", "cost_eur": 16.17, "measured_mwh": 131.9, "reported_mwh": 132.2, "imbalance_mwh": -0.3, "spot_eur": 45.92}, {"ts": "2026-08-03 22:00:00", "cost_eur": -5.99, "measured_mwh": 133.1, "reported_mwh": 132.9, "imbalance_mwh": 0.2, "spot_eur": 40.48}, {"ts": "2026-08-03 23:00:00", "cost_eur": -7.8, "measured_mwh": 133.9, "reported_mwh": 133.6, "imbalance_mwh": 0.3, "spot_eur": 36.0}, {"ts": "2026-08-04 00:00:00", "cost_eur": 2.85, "measured_mwh": 133.1, "reported_mwh": 133.1, "imbalance_mwh": -0.0, "spot_eur": 37.99}, {"ts": "2026-08-04 01:00:00", "cost_eur": -3.38, "measured_mwh": 133.7, "reported_mwh": 133.6, "imbalance_mwh": 0.1, "spot_eur": 36.28}, {"ts": "2026-08-04 02:00:00", "cost_eur": -20.52, "measured_mwh": 132.4, "reported_mwh": 131.7, "imbalance_mwh": 0.7, "spot_eur": 34.55}, {"ts": "2026-08-04 03:00:00", "cost_eur": -12.24, "measured_mwh": 132.8, "reported_mwh": 132.4, "imbalance_mwh": 0.4, "spot_eur": 36.76}, {"ts": "2026-08-04 04:00:00", "cost_eur": 6.9, "measured_mwh": 132.8, "reported_mwh": 133.0, "imbalance_mwh": -0.2, "spot_eur": 35.73}, {"ts": "2026-08-04 05:00:00", "cost_eur": 18.66, "measured_mwh": 133.3, "reported_mwh": 133.6, "imbalance_mwh": -0.4, "spot_eur": 45.83}, {"ts": "2026-08-04 06:00:00", "cost_eur": -6.9, "measured_mwh": 133.7, "reported_mwh": 133.5, "imbalance_mwh": 0.2, "spot_eur": 49.97}, {"ts": "2026-08-04 07:00:00", "cost_eur": 0.58, "measured_mwh": 138.2, "reported_mwh": 138.2, "imbalance_mwh": 0.0, "spot_eur": 53.17}, {"ts": "2026-08-04 08:00:00", "cost_eur": -8.13, "measured_mwh": 138.1, "reported_mwh": 138.0, "imbalance_mwh": 0.2, "spot_eur": 57.23}, {"ts": "2026-08-04 09:00:00", "cost_eur": 18.85, "measured_mwh": 137.9, "reported_mwh": 138.2, "imbalance_mwh": -0.3, "spot_eur": 55.25}, {"ts": "2026-08-04 10:00:00", "cost_eur": -21.26, "measured_mwh": 140.0, "reported_mwh": 139.5, "imbalance_mwh": 0.5, "spot_eur": 53.55}, {"ts": "2026-08-04 11:00:00", "cost_eur": -2.79, "measured_mwh": 133.8, "reported_mwh": 133.7, "imbalance_mwh": 0.1, "spot_eur": 54.62}, {"ts": "2026-08-04 12:00:00", "cost_eur": 43.91, "measured_mwh": 132.8, "reported_mwh": 133.6, "imbalance_mwh": -0.8, "spot_eur": 49.89}, {"ts": "2026-08-04 13:00:00", "cost_eur": -2.21, "measured_mwh": 133.5, "reported_mwh": 133.4, "imbalance_mwh": 0.1, "spot_eur": 52.59}, {"ts": "2026-08-04 14:00:00", "cost_eur": 49.7, "measured_mwh": 132.6, "reported_mwh": 133.4, "imbalance_mwh": -0.8, "spot_eur": 53.62}, {"ts": "2026-08-04 15:00:00", "cost_eur": -1.36, "measured_mwh": 132.2, "reported_mwh": 132.2, "imbalance_mwh": 0.1, "spot_eur": 52.34}, {"ts": "2026-08-04 16:00:00", "cost_eur": -6.98, "measured_mwh": 139.0, "reported_mwh": 138.8, "imbalance_mwh": 0.2, "spot_eur": 55.84}, {"ts": "2026-08-04 17:00:00", "cost_eur": -3.74, "measured_mwh": 138.0, "reported_mwh": 137.9, "imbalance_mwh": 0.1, "spot_eur": 56.66}, {"ts": "2026-08-04 18:00:00", "cost_eur": 12.76, "measured_mwh": 140.5, "reported_mwh": 140.7, "imbalance_mwh": -0.2, "spot_eur": 55.73}, {"ts": "2026-08-04 19:00:00", "cost_eur": -11.65, "measured_mwh": 140.5, "reported_mwh": 140.3, "imbalance_mwh": 0.2, "spot_eur": 58.81}, {"ts": "2026-08-04 20:00:00", "cost_eur": -23.07, "measured_mwh": 134.0, "reported_mwh": 133.5, "imbalance_mwh": 0.5, "spot_eur": 51.26}, {"ts": "2026-08-04 21:00:00", "cost_eur": 25.08, "measured_mwh": 131.5, "reported_mwh": 132.0, "imbalance_mwh": -0.5, "spot_eur": 46.53}, {"ts": "2026-08-04 22:00:00", "cost_eur": 5.06, "measured_mwh": 133.1, "reported_mwh": 133.1, "imbalance_mwh": -0.1, "spot_eur": 41.8}, {"ts": "2026-08-04 23:00:00", "cost_eur": 1.97, "measured_mwh": 134.0, "reported_mwh": 134.0, "imbalance_mwh": 0.0, "spot_eur": 39.37}, {"ts": "2026-08-05 00:00:00", "cost_eur": 17.17, "measured_mwh": 131.7, "reported_mwh": 132.1, "imbalance_mwh": -0.4, "spot_eur": 37.66}, {"ts": "2026-08-05 01:00:00", "cost_eur": 12.01, "measured_mwh": 133.3, "reported_mwh": 133.7, "imbalance_mwh": -0.3, "spot_eur": 33.76}, {"ts": "2026-08-05 02:00:00", "cost_eur": -8.66, "measured_mwh": 132.6, "reported_mwh": 132.3, "imbalance_mwh": 0.3, "spot_eur": 33.3}, {"ts": "2026-08-05 03:00:00", "cost_eur": 0.42, "measured_mwh": 133.9, "reported_mwh": 133.8, "imbalance_mwh": 0.0, "spot_eur": 34.34}, {"ts": "2026-08-05 04:00:00", "cost_eur": -16.25, "measured_mwh": 132.8, "reported_mwh": 132.3, "imbalance_mwh": 0.5, "spot_eur": 40.1}, {"ts": "2026-08-05 05:00:00", "cost_eur": 4.85, "measured_mwh": 131.7, "reported_mwh": 131.8, "imbalance_mwh": -0.1, "spot_eur": 42.99}, {"ts": "2026-08-05 06:00:00", "cost_eur": 4.0, "measured_mwh": 132.3, "reported_mwh": 132.3, "imbalance_mwh": -0.0, "spot_eur": 48.18}, {"ts": "2026-08-05 07:00:00", "cost_eur": -16.19, "measured_mwh": 139.8, "reported_mwh": 139.4, "imbalance_mwh": 0.4, "spot_eur": 53.23}, {"ts": "2026-08-05 08:00:00", "cost_eur": 21.78, "measured_mwh": 138.8, "reported_mwh": 139.1, "imbalance_mwh": -0.3, "spot_eur": 55.29}, {"ts": "2026-08-05 09:00:00", "cost_eur": -13.52, "measured_mwh": 140.3, "reported_mwh": 140.0, "imbalance_mwh": 0.3, "spot_eur": 55.62}, {"ts": "2026-08-05 10:00:00", "cost_eur": 158.02, "measured_mwh": 137.0, "reported_mwh": 139.7, "imbalance_mwh": -2.6, "spot_eur": 54.08}, {"ts": "2026-08-05 11:00:00", "cost_eur": 169.37, "measured_mwh": 129.8, "reported_mwh": 132.7, "imbalance_mwh": -3.0, "spot_eur": 52.02}, {"ts": "2026-08-05 12:00:00", "cost_eur": -7.1, "measured_mwh": 134.1, "reported_mwh": 133.9, "imbalance_mwh": 0.2, "spot_eur": 47.67}, {"ts": "2026-08-05 13:00:00", "cost_eur": 11.51, "measured_mwh": 132.4, "reported_mwh": 132.6, "imbalance_mwh": -0.2, "spot_eur": 51.6}, {"ts": "2026-08-05 14:00:00", "cost_eur": 21.54, "measured_mwh": 131.8, "reported_mwh": 132.2, "imbalance_mwh": -0.3, "spot_eur": 54.94}, {"ts": "2026-08-05 15:00:00", "cost_eur": 15.71, "measured_mwh": 133.3, "reported_mwh": 133.6, "imbalance_mwh": -0.3, "spot_eur": 54.19}, {"ts": "2026-08-05 16:00:00", "cost_eur": -19.37, "measured_mwh": 140.3, "reported_mwh": 139.9, "imbalance_mwh": 0.4, "spot_eur": 55.49}, {"ts": "2026-08-05 17:00:00", "cost_eur": -1.06, "measured_mwh": 140.0, "reported_mwh": 139.9, "imbalance_mwh": 0.1, "spot_eur": 58.63}, {"ts": "2026-08-05 18:00:00", "cost_eur": 14.78, "measured_mwh": 140.6, "reported_mwh": 140.8, "imbalance_mwh": -0.2, "spot_eur": 59.59}, {"ts": "2026-08-05 19:00:00", "cost_eur": -19.53, "measured_mwh": 140.9, "reported_mwh": 140.6, "imbalance_mwh": 0.4, "spot_eur": 59.56}, {"ts": "2026-08-05 20:00:00", "cost_eur": 20.5, "measured_mwh": 132.4, "reported_mwh": 132.7, "imbalance_mwh": -0.4, "spot_eur": 51.63}, {"ts": "2026-08-05 21:00:00", "cost_eur": -7.11, "measured_mwh": 133.1, "reported_mwh": 132.9, "imbalance_mwh": 0.2, "spot_eur": 46.85}, {"ts": "2026-08-05 22:00:00", "cost_eur": -25.93, "measured_mwh": 133.4, "reported_mwh": 132.7, "imbalance_mwh": 0.7, "spot_eur": 41.75}, {"ts": "2026-08-05 23:00:00", "cost_eur": 5.16, "measured_mwh": 132.7, "reported_mwh": 132.7, "imbalance_mwh": -0.1, "spot_eur": 37.96}, {"ts": "2026-08-06 00:00:00", "cost_eur": 82.4, "measured_mwh": 131.9, "reported_mwh": 134.0, "imbalance_mwh": -2.2, "spot_eur": 34.52}, {"ts": "2026-08-06 01:00:00", "cost_eur": 10.28, "measured_mwh": 132.9, "reported_mwh": 133.2, "imbalance_mwh": -0.3, "spot_eur": 34.15}, {"ts": "2026-08-06 02:00:00", "cost_eur": 5.17, "measured_mwh": 133.2, "reported_mwh": 133.3, "imbalance_mwh": -0.1, "spot_eur": 33.38}, {"ts": "2026-08-06 03:00:00", "cost_eur": 9.19, "measured_mwh": 133.0, "reported_mwh": 133.2, "imbalance_mwh": -0.2, "spot_eur": 34.4}, {"ts": "2026-08-06 04:00:00", "cost_eur": 5.65, "measured_mwh": 131.8, "reported_mwh": 131.9, "imbalance_mwh": -0.1, "spot_eur": 38.66}, {"ts": "2026-08-06 05:00:00", "cost_eur": 4.12, "measured_mwh": 132.6, "reported_mwh": 132.7, "imbalance_mwh": -0.1, "spot_eur": 43.82}, {"ts": "2026-08-06 06:00:00", "cost_eur": 8.73, "measured_mwh": 133.3, "reported_mwh": 133.4, "imbalance_mwh": -0.1, "spot_eur": 51.05}, {"ts": "2026-08-06 07:00:00", "cost_eur": -16.56, "measured_mwh": 139.7, "reported_mwh": 139.4, "imbalance_mwh": 0.3, "spot_eur": 54.12}, {"ts": "2026-08-06 08:00:00", "cost_eur": 22.98, "measured_mwh": 138.5, "reported_mwh": 138.9, "imbalance_mwh": -0.4, "spot_eur": 54.99}, {"ts": "2026-08-06 09:00:00", "cost_eur": 20.16, "measured_mwh": 138.8, "reported_mwh": 139.1, "imbalance_mwh": -0.3, "spot_eur": 55.54}, {"ts": "2026-08-06 10:00:00", "cost_eur": -18.54, "measured_mwh": 139.6, "reported_mwh": 139.2, "imbalance_mwh": 0.4, "spot_eur": 54.69}, {"ts": "2026-08-06 11:00:00", "cost_eur": 17.17, "measured_mwh": 133.2, "reported_mwh": 133.4, "imbalance_mwh": -0.3, "spot_eur": 53.02}, {"ts": "2026-08-06 12:00:00", "cost_eur": 36.43, "measured_mwh": 131.9, "reported_mwh": 132.6, "imbalance_mwh": -0.7, "spot_eur": 50.95}, {"ts": "2026-08-06 13:00:00", "cost_eur": -2.76, "measured_mwh": 132.6, "reported_mwh": 132.5, "imbalance_mwh": 0.1, "spot_eur": 51.01}, {"ts": "2026-08-06 14:00:00", "cost_eur": -8.16, "measured_mwh": 132.6, "reported_mwh": 132.4, "imbalance_mwh": 0.2, "spot_eur": 53.3}, {"ts": "2026-08-06 15:00:00", "cost_eur": 22.32, "measured_mwh": 132.9, "reported_mwh": 133.2, "imbalance_mwh": -0.4, "spot_eur": 54.84}, {"ts": "2026-08-06 16:00:00", "cost_eur": 3.04, "measured_mwh": 139.5, "reported_mwh": 139.5, "imbalance_mwh": 0.0, "spot_eur": 55.31}, {"ts": "2026-08-06 17:00:00", "cost_eur": 5.81, "measured_mwh": 138.5, "reported_mwh": 138.6, "imbalance_mwh": -0.1, "spot_eur": 58.07}, {"ts": "2026-08-06 18:00:00", "cost_eur": -2.39, "measured_mwh": 139.2, "reported_mwh": 139.1, "imbalance_mwh": 0.1, "spot_eur": 57.99}, {"ts": "2026-08-06 19:00:00", "cost_eur": -5.6, "measured_mwh": 137.9, "reported_mwh": 137.8, "imbalance_mwh": 0.1, "spot_eur": 57.13}, {"ts": "2026-08-06 20:00:00", "cost_eur": -3.34, "measured_mwh": 133.3, "reported_mwh": 133.2, "imbalance_mwh": 0.1, "spot_eur": 53.88}, {"ts": "2026-08-06 21:00:00", "cost_eur": 5.78, "measured_mwh": 132.4, "reported_mwh": 132.4, "imbalance_mwh": -0.1, "spot_eur": 48.18}, {"ts": "2026-08-06 22:00:00", "cost_eur": 21.87, "measured_mwh": 134.0, "reported_mwh": 134.5, "imbalance_mwh": -0.5, "spot_eur": 42.3}, {"ts": "2026-08-06 23:00:00", "cost_eur": 63.03, "measured_mwh": 130.8, "reported_mwh": 132.3, "imbalance_mwh": -1.5, "spot_eur": 38.15}, {"ts": "2026-08-07 00:00:00", "cost_eur": 19.01, "measured_mwh": 132.8, "reported_mwh": 133.3, "imbalance_mwh": -0.5, "spot_eur": 35.73}, {"ts": "2026-08-07 01:00:00", "cost_eur": -8.15, "measured_mwh": 133.0, "reported_mwh": 132.8, "imbalance_mwh": 0.3, "spot_eur": 36.21}, {"ts": "2026-08-07 02:00:00", "cost_eur": 11.22, "measured_mwh": 133.6, "reported_mwh": 133.8, "imbalance_mwh": -0.3, "spot_eur": 36.41}, {"ts": "2026-08-07 03:00:00", "cost_eur": 7.81, "measured_mwh": 131.2, "reported_mwh": 131.4, "imbalance_mwh": -0.2, "spot_eur": 35.85}, {"ts": "2026-08-07 04:00:00", "cost_eur": 5.16, "measured_mwh": 133.9, "reported_mwh": 134.0, "imbalance_mwh": -0.1, "spot_eur": 36.87}, {"ts": "2026-08-07 05:00:00", "cost_eur": -13.92, "measured_mwh": 133.8, "reported_mwh": 133.4, "imbalance_mwh": 0.4, "spot_eur": 41.42}, {"ts": "2026-08-07 06:00:00", "cost_eur": -20.01, "measured_mwh": 134.6, "reported_mwh": 134.1, "imbalance_mwh": 0.5, "spot_eur": 48.34}, {"ts": "2026-08-07 07:00:00", "cost_eur": 14.42, "measured_mwh": 138.4, "reported_mwh": 138.6, "imbalance_mwh": -0.2, "spot_eur": 56.53}, {"ts": "2026-08-07 08:00:00", "cost_eur": 18.02, "measured_mwh": 138.0, "reported_mwh": 138.2, "imbalance_mwh": -0.3, "spot_eur": 55.44}, {"ts": "2026-08-07 09:00:00", "cost_eur": 6.7, "measured_mwh": 138.4, "reported_mwh": 138.5, "imbalance_mwh": -0.1, "spot_eur": 55.3}, {"ts": "2026-08-07 10:00:00", "cost_eur": 19.61, "measured_mwh": 140.3, "reported_mwh": 140.6, "imbalance_mwh": -0.3, "spot_eur": 55.08}, {"ts": "2026-08-07 11:00:00", "cost_eur": 9.42, "measured_mwh": 130.9, "reported_mwh": 131.0, "imbalance_mwh": -0.1, "spot_eur": 51.19}, {"ts": "2026-08-07 12:00:00", "cost_eur": 10.54, "measured_mwh": 134.0, "reported_mwh": 134.2, "imbalance_mwh": -0.1, "spot_eur": 53.2}, {"ts": "2026-08-07 13:00:00", "cost_eur": 24.65, "measured_mwh": 133.4, "reported_mwh": 133.9, "imbalance_mwh": -0.4, "spot_eur": 52.13}, {"ts": "2026-08-07 14:00:00", "cost_eur": 31.31, "measured_mwh": 133.8, "reported_mwh": 134.3, "imbalance_mwh": -0.5, "spot_eur": 52.71}, {"ts": "2026-08-07 15:00:00", "cost_eur": -9.73, "measured_mwh": 133.3, "reported_mwh": 133.1, "imbalance_mwh": 0.2, "spot_eur": 55.97}, {"ts": "2026-08-07 16:00:00", "cost_eur": 7.18, "measured_mwh": 138.2, "reported_mwh": 138.3, "imbalance_mwh": -0.1, "spot_eur": 54.0}, {"ts": "2026-08-07 17:00:00", "cost_eur": 7.77, "measured_mwh": 138.7, "reported_mwh": 138.8, "imbalance_mwh": -0.1, "spot_eur": 58.02}, {"ts": "2026-08-07 18:00:00", "cost_eur": 8.28, "measured_mwh": 138.5, "reported_mwh": 138.6, "imbalance_mwh": -0.1, "spot_eur": 56.33}, {"ts": "2026-08-07 19:00:00", "cost_eur": 30.5, "measured_mwh": 139.8, "reported_mwh": 140.3, "imbalance_mwh": -0.5, "spot_eur": 57.77}, {"ts": "2026-08-07 20:00:00", "cost_eur": -31.91, "measured_mwh": 133.5, "reported_mwh": 132.8, "imbalance_mwh": 0.7, "spot_eur": 48.57}, {"ts": "2026-08-07 21:00:00", "cost_eur": 9.67, "measured_mwh": 133.0, "reported_mwh": 133.2, "imbalance_mwh": -0.1, "spot_eur": 46.27}, {"ts": "2026-08-07 22:00:00", "cost_eur": 4.3, "measured_mwh": 133.0, "reported_mwh": 133.0, "imbalance_mwh": -0.1, "spot_eur": 43.01}, {"ts": "2026-08-07 23:00:00", "cost_eur": -20.65, "measured_mwh": 135.6, "reported_mwh": 135.0, "imbalance_mwh": 0.6, "spot_eur": 38.24}, {"ts": "2026-08-08 00:00:00", "cost_eur": 5.2, "measured_mwh": 131.9, "reported_mwh": 132.0, "imbalance_mwh": -0.1, "spot_eur": 36.41}, {"ts": "2026-08-08 01:00:00", "cost_eur": 2.85, "measured_mwh": 133.3, "reported_mwh": 133.4, "imbalance_mwh": -0.0, "spot_eur": 34.28}, {"ts": "2026-08-08 02:00:00", "cost_eur": 11.99, "measured_mwh": 132.6, "reported_mwh": 132.9, "imbalance_mwh": -0.3, "spot_eur": 32.32}, {"ts": "2026-08-08 03:00:00", "cost_eur": -15.49, "measured_mwh": 134.1, "reported_mwh": 133.6, "imbalance_mwh": 0.5, "spot_eur": 33.66}, {"ts": "2026-08-08 04:00:00", "cost_eur": 1240.38, "measured_mwh": 105.4, "reported_mwh": 134.0, "imbalance_mwh": -28.6, "spot_eur": 39.34}, {"ts": "2026-08-08 05:00:00", "cost_eur": -14.43, "measured_mwh": 134.4, "reported_mwh": 134.0, "imbalance_mwh": 0.4, "spot_eur": 44.53}, {"ts": "2026-08-08 06:00:00", "cost_eur": -11.06, "measured_mwh": 135.7, "reported_mwh": 135.4, "imbalance_mwh": 0.3, "spot_eur": 49.16}, {"ts": "2026-08-08 07:00:00", "cost_eur": 9.37, "measured_mwh": 138.8, "reported_mwh": 139.0, "imbalance_mwh": -0.2, "spot_eur": 52.93}, {"ts": "2026-08-08 08:00:00", "cost_eur": 0.24, "measured_mwh": 140.2, "reported_mwh": 140.1, "imbalance_mwh": 0.0, "spot_eur": 57.73}, {"ts": "2026-08-08 09:00:00", "cost_eur": -12.76, "measured_mwh": 140.2, "reported_mwh": 139.9, "imbalance_mwh": 0.3, "spot_eur": 53.59}, {"ts": "2026-08-08 10:00:00", "cost_eur": 10.02, "measured_mwh": 139.9, "reported_mwh": 140.0, "imbalance_mwh": -0.2, "spot_eur": 50.09}, {"ts": "2026-08-08 11:00:00", "cost_eur": 9.88, "measured_mwh": 133.5, "reported_mwh": 133.6, "imbalance_mwh": -0.1, "spot_eur": 52.54}, {"ts": "2026-08-08 12:00:00", "cost_eur": -12.76, "measured_mwh": 132.3, "reported_mwh": 132.0, "imbalance_mwh": 0.3, "spot_eur": 53.6}, {"ts": "2026-08-08 13:00:00", "cost_eur": -14.26, "measured_mwh": 132.3, "reported_mwh": 132.0, "imbalance_mwh": 0.3, "spot_eur": 50.38}, {"ts": "2026-08-08 14:00:00", "cost_eur": 8.66, "measured_mwh": 133.9, "reported_mwh": 134.0, "imbalance_mwh": -0.1, "spot_eur": 50.97}, {"ts": "2026-08-08 15:00:00", "cost_eur": 2.77, "measured_mwh": 133.1, "reported_mwh": 133.1, "imbalance_mwh": -0.0, "spot_eur": 55.45}, {"ts": "2026-08-08 16:00:00", "cost_eur": -9.09, "measured_mwh": 139.2, "reported_mwh": 139.0, "imbalance_mwh": 0.2, "spot_eur": 55.12}, {"ts": "2026-08-08 17:00:00", "cost_eur": 16.05, "measured_mwh": 138.3, "reported_mwh": 138.5, "imbalance_mwh": -0.2, "spot_eur": 58.61}, {"ts": "2026-08-08 18:00:00", "cost_eur": 23.8, "measured_mwh": 137.8, "reported_mwh": 138.2, "imbalance_mwh": -0.4, "spot_eur": 57.07}, {"ts": "2026-08-08 19:00:00", "cost_eur": -4.13, "measured_mwh": 138.8, "reported_mwh": 138.7, "imbalance_mwh": 0.1, "spot_eur": 58.22}, {"ts": "2026-08-08 20:00:00", "cost_eur": -18.97, "measured_mwh": 134.5, "reported_mwh": 134.1, "imbalance_mwh": 0.4, "spot_eur": 52.11}, {"ts": "2026-08-08 21:00:00", "cost_eur": 29.23, "measured_mwh": 133.6, "reported_mwh": 134.1, "imbalance_mwh": -0.5, "spot_eur": 46.77}, {"ts": "2026-08-08 22:00:00", "cost_eur": -12.05, "measured_mwh": 132.6, "reported_mwh": 132.2, "imbalance_mwh": 0.3, "spot_eur": 40.56}, {"ts": "2026-08-08 23:00:00", "cost_eur": 0.68, "measured_mwh": 133.0, "reported_mwh": 133.0, "imbalance_mwh": 0.0, "spot_eur": 38.42}, {"ts": "2026-08-09 00:00:00", "cost_eur": -1.82, "measured_mwh": 132.7, "reported_mwh": 132.6, "imbalance_mwh": 0.1, "spot_eur": 35.63}, {"ts": "2026-08-09 01:00:00", "cost_eur": 4.95, "measured_mwh": 133.0, "reported_mwh": 133.1, "imbalance_mwh": -0.1, "spot_eur": 34.78}, {"ts": "2026-08-09 02:00:00", "cost_eur": -1.36, "measured_mwh": 134.1, "reported_mwh": 134.0, "imbalance_mwh": 0.1, "spot_eur": 35.0}, {"ts": "2026-08-09 03:00:00", "cost_eur": 58.74, "measured_mwh": 129.3, "reported_mwh": 130.7, "imbalance_mwh": -1.4, "spot_eur": 37.06}, {"ts": "2026-08-09 04:00:00", "cost_eur": -14.76, "measured_mwh": 133.8, "reported_mwh": 133.3, "imbalance_mwh": 0.5, "spot_eur": 36.46}, {"ts": "2026-08-09 05:00:00", "cost_eur": -3.62, "measured_mwh": 133.5, "reported_mwh": 133.4, "imbalance_mwh": 0.1, "spot_eur": 43.72}, {"ts": "2026-08-09 06:00:00", "cost_eur": 39.03, "measured_mwh": 132.9, "reported_mwh": 133.6, "imbalance_mwh": -0.7, "spot_eur": 51.42}, {"ts": "2026-08-09 07:00:00", "cost_eur": 6.95, "measured_mwh": 136.5, "reported_mwh": 136.6, "imbalance_mwh": -0.1, "spot_eur": 54.28}, {"ts": "2026-08-09 08:00:00", "cost_eur": -23.24, "measured_mwh": 139.0, "reported_mwh": 138.6, "imbalance_mwh": 0.5, "spot_eur": 57.39}, {"ts": "2026-08-09 09:00:00", "cost_eur": 30.79, "measured_mwh": 139.1, "reported_mwh": 139.6, "imbalance_mwh": -0.5, "spot_eur": 53.63}, {"ts": "2026-08-09 10:00:00", "cost_eur": -15.14, "measured_mwh": 139.1, "reported_mwh": 138.8, "imbalance_mwh": 0.3, "spot_eur": 54.65}, {"ts": "2026-08-09 11:00:00", "cost_eur": 6.04, "measured_mwh": 134.4, "reported_mwh": 134.5, "imbalance_mwh": -0.1, "spot_eur": 53.44}, {"ts": "2026-08-09 12:00:00", "cost_eur": -0.67, "measured_mwh": 129.7, "reported_mwh": 129.6, "imbalance_mwh": 0.1, "spot_eur": 51.1}, {"ts": "2026-08-09 13:00:00", "cost_eur": 15.19, "measured_mwh": 133.2, "reported_mwh": 133.4, "imbalance_mwh": -0.2, "spot_eur": 54.64}, {"ts": "2026-08-09 14:00:00", "cost_eur": -9.16, "measured_mwh": 133.0, "reported_mwh": 132.7, "imbalance_mwh": 0.2, "spot_eur": 52.37}, {"ts": "2026-08-09 15:00:00", "cost_eur": -12.29, "measured_mwh": 133.6, "reported_mwh": 133.3, "imbalance_mwh": 0.3, "spot_eur": 53.45}, {"ts": "2026-08-09 16:00:00", "cost_eur": -17.44, "measured_mwh": 140.4, "reported_mwh": 140.0, "imbalance_mwh": 0.4, "spot_eur": 56.82}, {"ts": "2026-08-09 17:00:00", "cost_eur": -27.53, "measured_mwh": 138.8, "reported_mwh": 138.2, "imbalance_mwh": 0.5, "spot_eur": 58.57}, {"ts": "2026-08-09 18:00:00", "cost_eur": -17.49, "measured_mwh": 139.2, "reported_mwh": 138.9, "imbalance_mwh": 0.3, "spot_eur": 57.14}, {"ts": "2026-08-09 19:00:00", "cost_eur": 5.78, "measured_mwh": 138.1, "reported_mwh": 138.2, "imbalance_mwh": -0.1, "spot_eur": 56.09}, {"ts": "2026-08-09 20:00:00", "cost_eur": -21.88, "measured_mwh": 133.7, "reported_mwh": 133.2, "imbalance_mwh": 0.5, "spot_eur": 54.29}, {"ts": "2026-08-09 21:00:00", "cost_eur": 13.55, "measured_mwh": 131.3, "reported_mwh": 131.6, "imbalance_mwh": -0.2, "spot_eur": 49.29}, {"ts": "2026-08-09 22:00:00", "cost_eur": -5.39, "measured_mwh": 133.7, "reported_mwh": 133.5, "imbalance_mwh": 0.2, "spot_eur": 42.5}, {"ts": "2026-08-09 23:00:00", "cost_eur": -3.1, "measured_mwh": 134.6, "reported_mwh": 134.5, "imbalance_mwh": 0.2, "spot_eur": 37.3}, {"ts": "2026-08-10 00:00:00", "cost_eur": -3.12, "measured_mwh": 133.3, "reported_mwh": 133.2, "imbalance_mwh": 0.1, "spot_eur": 36.33}, {"ts": "2026-08-10 01:00:00", "cost_eur": 9.82, "measured_mwh": 133.6, "reported_mwh": 133.8, "imbalance_mwh": -0.2, "spot_eur": 37.34}, {"ts": "2026-08-10 02:00:00", "cost_eur": -11.99, "measured_mwh": 133.8, "reported_mwh": 133.4, "imbalance_mwh": 0.4, "spot_eur": 32.52}, {"ts": "2026-08-10 03:00:00", "cost_eur": -2.37, "measured_mwh": 132.6, "reported_mwh": 132.5, "imbalance_mwh": 0.1, "spot_eur": 36.0}, {"ts": "2026-08-10 04:00:00", "cost_eur": -11.74, "measured_mwh": 133.8, "reported_mwh": 133.5, "imbalance_mwh": 0.3, "spot_eur": 38.38}, {"ts": "2026-08-10 05:00:00", "cost_eur": 1.39, "measured_mwh": 133.1, "reported_mwh": 133.1, "imbalance_mwh": 0.0, "spot_eur": 43.25}, {"ts": "2026-08-10 06:00:00", "cost_eur": 0.81, "measured_mwh": 132.3, "reported_mwh": 132.3, "imbalance_mwh": 0.0, "spot_eur": 50.56}, {"ts": "2026-08-10 07:00:00", "cost_eur": -0.66, "measured_mwh": 139.4, "reported_mwh": 139.3, "imbalance_mwh": 0.0, "spot_eur": 54.72}, {"ts": "2026-08-10 08:00:00", "cost_eur": 22.49, "measured_mwh": 139.3, "reported_mwh": 139.6, "imbalance_mwh": -0.4, "spot_eur": 58.4}, {"ts": "2026-08-10 09:00:00", "cost_eur": -6.2, "measured_mwh": 138.8, "reported_mwh": 138.6, "imbalance_mwh": 0.2, "spot_eur": 54.42}, {"ts": "2026-08-10 10:00:00", "cost_eur": 122.14, "measured_mwh": 136.5, "reported_mwh": 138.5, "imbalance_mwh": -2.0, "spot_eur": 55.57}, {"ts": "2026-08-10 11:00:00", "cost_eur": -11.28, "measured_mwh": 131.3, "reported_mwh": 131.0, "imbalance_mwh": 0.3, "spot_eur": 53.5}, {"ts": "2026-08-10 12:00:00", "cost_eur": 5.65, "measured_mwh": 133.9, "reported_mwh": 134.0, "imbalance_mwh": -0.1, "spot_eur": 52.26}, {"ts": "2026-08-10 13:00:00", "cost_eur": 0.63, "measured_mwh": 133.7, "reported_mwh": 133.7, "imbalance_mwh": 0.0, "spot_eur": 52.37}, {"ts": "2026-08-10 14:00:00", "cost_eur": 1.6, "measured_mwh": 133.7, "reported_mwh": 133.7, "imbalance_mwh": 0.0, "spot_eur": 53.14}, {"ts": "2026-08-10 15:00:00", "cost_eur": -1.63, "measured_mwh": 132.6, "reported_mwh": 132.5, "imbalance_mwh": 0.1, "spot_eur": 52.67}, {"ts": "2026-08-10 16:00:00", "cost_eur": -17.07, "measured_mwh": 140.4, "reported_mwh": 140.0, "imbalance_mwh": 0.4, "spot_eur": 55.44}, {"ts": "2026-08-10 17:00:00", "cost_eur": -16.57, "measured_mwh": 138.4, "reported_mwh": 138.1, "imbalance_mwh": 0.3, "spot_eur": 57.53}, {"ts": "2026-08-10 18:00:00", "cost_eur": 18.99, "measured_mwh": 138.4, "reported_mwh": 138.6, "imbalance_mwh": -0.3, "spot_eur": 61.47}, {"ts": "2026-08-10 19:00:00", "cost_eur": 20.69, "measured_mwh": 138.5, "reported_mwh": 138.8, "imbalance_mwh": -0.3, "spot_eur": 56.36}, {"ts": "2026-08-10 20:00:00", "cost_eur": -0.77, "measured_mwh": 132.3, "reported_mwh": 132.3, "imbalance_mwh": 0.0, "spot_eur": 51.91}, {"ts": "2026-08-10 21:00:00", "cost_eur": 10.62, "measured_mwh": 132.6, "reported_mwh": 132.8, "imbalance_mwh": -0.2, "spot_eur": 47.2}, {"ts": "2026-08-10 22:00:00", "cost_eur": -5.59, "measured_mwh": 133.9, "reported_mwh": 133.7, "imbalance_mwh": 0.2, "spot_eur": 41.07}, {"ts": "2026-08-10 23:00:00", "cost_eur": 1.31, "measured_mwh": 133.1, "reported_mwh": 133.1, "imbalance_mwh": 0.0, "spot_eur": 38.57}, {"ts": "2026-08-11 00:00:00", "cost_eur": 10.51, "measured_mwh": 134.0, "reported_mwh": 134.3, "imbalance_mwh": -0.3, "spot_eur": 34.11}, {"ts": "2026-08-11 01:00:00", "cost_eur": 10.25, "measured_mwh": 133.3, "reported_mwh": 133.6, "imbalance_mwh": -0.3, "spot_eur": 35.83}, {"ts": "2026-08-11 02:00:00", "cost_eur": 6.85, "measured_mwh": 133.0, "reported_mwh": 133.1, "imbalance_mwh": -0.2, "spot_eur": 34.76}, {"ts": "2026-08-11 03:00:00", "cost_eur": 2.99, "measured_mwh": 133.0, "reported_mwh": 133.0, "imbalance_mwh": -0.1, "spot_eur": 36.5}, {"ts": "2026-08-11 04:00:00", "cost_eur": -11.86, "measured_mwh": 132.8, "reported_mwh": 132.4, "imbalance_mwh": 0.4, "spot_eur": 36.58}, {"ts": "2026-08-11 05:00:00", "cost_eur": 10.02, "measured_mwh": 132.0, "reported_mwh": 132.2, "imbalance_mwh": -0.2, "spot_eur": 44.69}, {"ts": "2026-08-11 06:00:00", "cost_eur": 12.32, "measured_mwh": 133.2, "reported_mwh": 133.4, "imbalance_mwh": -0.2, "spot_eur": 50.91}, {"ts": "2026-08-11 07:00:00", "cost_eur": 33.34, "measured_mwh": 137.8, "reported_mwh": 138.3, "imbalance_mwh": -0.6, "spot_eur": 53.77}, {"ts": "2026-08-11 08:00:00", "cost_eur": 62.88, "measured_mwh": 137.1, "reported_mwh": 138.1, "imbalance_mwh": -1.0, "spot_eur": 55.5}, {"ts": "2026-08-11 09:00:00", "cost_eur": 7.53, "measured_mwh": 140.3, "reported_mwh": 140.4, "imbalance_mwh": -0.1, "spot_eur": 52.97}, {"ts": "2026-08-11 10:00:00", "cost_eur": 26.9, "measured_mwh": 139.2, "reported_mwh": 139.7, "imbalance_mwh": -0.5, "spot_eur": 53.17}, {"ts": "2026-08-11 11:00:00", "cost_eur": -3.0, "measured_mwh": 131.8, "reported_mwh": 131.7, "imbalance_mwh": 0.1, "spot_eur": 52.46}, {"ts": "2026-08-11 12:00:00", "cost_eur": 3.81, "measured_mwh": 133.0, "reported_mwh": 133.0, "imbalance_mwh": -0.0, "spot_eur": 50.26}, {"ts": "2026-08-11 13:00:00", "cost_eur": 3.83, "measured_mwh": 132.5, "reported_mwh": 132.6, "imbalance_mwh": -0.1, "spot_eur": 52.44}, {"ts": "2026-08-11 14:00:00", "cost_eur": 22.59, "measured_mwh": 133.2, "reported_mwh": 133.5, "imbalance_mwh": -0.4, "spot_eur": 51.56}, {"ts": "2026-08-11 15:00:00", "cost_eur": -24.74, "measured_mwh": 133.5, "reported_mwh": 133.0, "imbalance_mwh": 0.5, "spot_eur": 55.09}, {"ts": "2026-08-11 16:00:00", "cost_eur": 15.38, "measured_mwh": 138.1, "reported_mwh": 138.3, "imbalance_mwh": -0.2, "spot_eur": 53.58}, {"ts": "2026-08-11 17:00:00", "cost_eur": -51.65, "measured_mwh": 138.9, "reported_mwh": 137.9, "imbalance_mwh": 1.0, "spot_eur": 57.39}, {"ts": "2026-08-11 18:00:00", "cost_eur": 30.29, "measured_mwh": 138.2, "reported_mwh": 138.6, "imbalance_mwh": -0.5, "spot_eur": 56.61}, {"ts": "2026-08-11 19:00:00", "cost_eur": -24.44, "measured_mwh": 140.3, "reported_mwh": 139.8, "imbalance_mwh": 0.5, "spot_eur": 57.77}, {"ts": "2026-08-11 20:00:00", "cost_eur": -20.24, "measured_mwh": 136.0, "reported_mwh": 135.5, "imbalance_mwh": 0.5, "spot_eur": 50.46}, {"ts": "2026-08-11 21:00:00", "cost_eur": 14.47, "measured_mwh": 133.5, "reported_mwh": 133.7, "imbalance_mwh": -0.3, "spot_eur": 47.76}, {"ts": "2026-08-11 22:00:00", "cost_eur": -16.1, "measured_mwh": 134.2, "reported_mwh": 133.8, "imbalance_mwh": 0.4, "spot_eur": 43.63}, {"ts": "2026-08-11 23:00:00", "cost_eur": 3.32, "measured_mwh": 130.9, "reported_mwh": 131.0, "imbalance_mwh": -0.0, "spot_eur": 38.2}, {"ts": "2026-08-12 00:00:00", "cost_eur": 18.33, "measured_mwh": 131.8, "reported_mwh": 132.2, "imbalance_mwh": -0.4, "spot_eur": 38.52}, {"ts": "2026-08-12 01:00:00", "cost_eur": 4.86, "measured_mwh": 132.7, "reported_mwh": 132.8, "imbalance_mwh": -0.1, "spot_eur": 35.01}, {"ts": "2026-08-12 02:00:00", "cost_eur": -3.05, "measured_mwh": 133.3, "reported_mwh": 133.1, "imbalance_mwh": 0.2, "spot_eur": 32.75}, {"ts": "2026-08-12 03:00:00", "cost_eur": 7.5, "measured_mwh": 132.5, "reported_mwh": 132.6, "imbalance_mwh": -0.2, "spot_eur": 34.54}, {"ts": "2026-08-12 04:00:00", "cost_eur": 3.79, "measured_mwh": 133.4, "reported_mwh": 133.4, "imbalance_mwh": -0.1, "spot_eur": 37.29}, {"ts": "2026-08-12 05:00:00", "cost_eur": -15.7, "measured_mwh": 133.4, "reported_mwh": 133.1, "imbalance_mwh": 0.4, "spot_eur": 45.5}, {"ts": "2026-08-12 06:00:00", "cost_eur": 17.4, "measured_mwh": 133.1, "reported_mwh": 133.4, "imbalance_mwh": -0.3, "spot_eur": 48.74}, {"ts": "2026-08-12 07:00:00", "cost_eur": -0.27, "measured_mwh": 138.2, "reported_mwh": 138.1, "imbalance_mwh": 0.0, "spot_eur": 53.17}, {"ts": "2026-08-12 08:00:00", "cost_eur": 29.5, "measured_mwh": 138.1, "reported_mwh": 138.5, "imbalance_mwh": -0.4, "spot_eur": 58.74}, {"ts": "2026-08-12 09:00:00", "cost_eur": -13.21, "measured_mwh": 139.2, "reported_mwh": 138.9, "imbalance_mwh": 0.3, "spot_eur": 53.27}, {"ts": "2026-08-12 10:00:00", "cost_eur": 13.21, "measured_mwh": 138.5, "reported_mwh": 138.7, "imbalance_mwh": -0.2, "spot_eur": 50.06}, {"ts": "2026-08-12 11:00:00", "cost_eur": 3.29, "measured_mwh": 132.3, "reported_mwh": 132.4, "imbalance_mwh": -0.0, "spot_eur": 52.15}, {"ts": "2026-08-12 12:00:00", "cost_eur": 3.97, "measured_mwh": 133.7, "reported_mwh": 133.7, "imbalance_mwh": -0.0, "spot_eur": 52.28}, {"ts": "2026-08-12 13:00:00", "cost_eur": 36.65, "measured_mwh": 132.5, "reported_mwh": 133.2, "imbalance_mwh": -0.6, "spot_eur": 52.05}, {"ts": "2026-08-12 14:00:00", "cost_eur": -10.68, "measured_mwh": 135.2, "reported_mwh": 134.9, "imbalance_mwh": 0.2, "spot_eur": 51.85}, {"ts": "2026-08-12 15:00:00", "cost_eur": -20.1, "measured_mwh": 133.3, "reported_mwh": 132.9, "imbalance_mwh": 0.4, "spot_eur": 55.83}, {"ts": "2026-08-12 16:00:00", "cost_eur": -45.14, "measured_mwh": 140.2, "reported_mwh": 139.3, "imbalance_mwh": 0.9, "spot_eur": 53.93}, {"ts": "2026-08-12 17:00:00", "cost_eur": -30.64, "measured_mwh": 140.3, "reported_mwh": 139.7, "imbalance_mwh": 0.6, "spot_eur": 56.74}, {"ts": "2026-08-12 18:00:00", "cost_eur": 30.08, "measured_mwh": 137.9, "reported_mwh": 138.4, "imbalance_mwh": -0.4, "spot_eur": 58.98}, {"ts": "2026-08-12 19:00:00", "cost_eur": 36.26, "measured_mwh": 138.4, "reported_mwh": 138.9, "imbalance_mwh": -0.6, "spot_eur": 58.86}, {"ts": "2026-08-12 20:00:00", "cost_eur": 26.95, "measured_mwh": 131.8, "reported_mwh": 132.2, "imbalance_mwh": -0.5, "spot_eur": 51.04}, {"ts": "2026-08-12 21:00:00", "cost_eur": 12.58, "measured_mwh": 132.6, "reported_mwh": 132.8, "imbalance_mwh": -0.2, "spot_eur": 46.24}, {"ts": "2026-08-12 22:00:00", "cost_eur": 17.86, "measured_mwh": 131.2, "reported_mwh": 131.6, "imbalance_mwh": -0.4, "spot_eur": 43.16}, {"ts": "2026-08-12 23:00:00", "cost_eur": 0.18, "measured_mwh": 134.2, "reported_mwh": 134.2, "imbalance_mwh": 0.0, "spot_eur": 37.3}, {"ts": "2026-08-13 00:00:00", "cost_eur": -1.2, "measured_mwh": 132.4, "reported_mwh": 132.3, "imbalance_mwh": 0.1, "spot_eur": 35.16}, {"ts": "2026-08-13 01:00:00", "cost_eur": -3.71, "measured_mwh": 133.7, "reported_mwh": 133.6, "imbalance_mwh": 0.1, "spot_eur": 34.01}, {"ts": "2026-08-13 02:00:00", "cost_eur": 1.12, "measured_mwh": 131.7, "reported_mwh": 131.6, "imbalance_mwh": 0.0, "spot_eur": 33.04}, {"ts": "2026-08-13 03:00:00", "cost_eur": 5.08, "measured_mwh": 134.2, "reported_mwh": 134.3, "imbalance_mwh": -0.1, "spot_eur": 36.52}, {"ts": "2026-08-13 04:00:00", "cost_eur": -23.82, "measured_mwh": 133.9, "reported_mwh": 133.2, "imbalance_mwh": 0.7, "spot_eur": 38.35}, {"ts": "2026-08-13 05:00:00", "cost_eur": -10.68, "measured_mwh": 132.5, "reported_mwh": 132.3, "imbalance_mwh": 0.3, "spot_eur": 42.39}, {"ts": "2026-08-13 06:00:00", "cost_eur": -10.52, "measured_mwh": 133.7, "reported_mwh": 133.5, "imbalance_mwh": 0.3, "spot_eur": 48.69}, {"ts": "2026-08-13 07:00:00", "cost_eur": 65.89, "measured_mwh": 138.1, "reported_mwh": 139.3, "imbalance_mwh": -1.1, "spot_eur": 52.54}, {"ts": "2026-08-13 08:00:00", "cost_eur": -0.61, "measured_mwh": 139.4, "reported_mwh": 139.4, "imbalance_mwh": 0.0, "spot_eur": 55.69}, {"ts": "2026-08-13 09:00:00", "cost_eur": 12.4, "measured_mwh": 138.0, "reported_mwh": 138.1, "imbalance_mwh": -0.2, "spot_eur": 54.88}, {"ts": "2026-08-13 10:00:00", "cost_eur": -11.25, "measured_mwh": 139.6, "reported_mwh": 139.3, "imbalance_mwh": 0.3, "spot_eur": 53.86}, {"ts": "2026-08-13 11:00:00", "cost_eur": 0.8, "measured_mwh": 134.3, "reported_mwh": 134.2, "imbalance_mwh": 0.0, "spot_eur": 53.32}, {"ts": "2026-08-13 12:00:00", "cost_eur": -1.32, "measured_mwh": 132.7, "reported_mwh": 132.7, "imbalance_mwh": 0.0, "spot_eur": 52.66}, {"ts": "2026-08-13 13:00:00", "cost_eur": 23.08, "measured_mwh": 133.4, "reported_mwh": 133.8, "imbalance_mwh": -0.4, "spot_eur": 53.68}, {"ts": "2026-08-13 14:00:00", "cost_eur": 0.06, "measured_mwh": 132.7, "reported_mwh": 132.7, "imbalance_mwh": 0.0, "spot_eur": 52.96}, {"ts": "2026-08-13 15:00:00", "cost_eur": -28.81, "measured_mwh": 132.6, "reported_mwh": 132.0, "imbalance_mwh": 0.6, "spot_eur": 53.35}, {"ts": "2026-08-13 16:00:00", "cost_eur": 14.19, "measured_mwh": 139.0, "reported_mwh": 139.3, "imbalance_mwh": -0.2, "spot_eur": 53.75}, {"ts": "2026-08-13 17:00:00", "cost_eur": -19.71, "measured_mwh": 140.7, "reported_mwh": 140.3, "imbalance_mwh": 0.4, "spot_eur": 56.97}, {"ts": "2026-08-13 18:00:00", "cost_eur": 18.06, "measured_mwh": 138.7, "reported_mwh": 139.0, "imbalance_mwh": -0.3, "spot_eur": 60.4}, {"ts": "2026-08-13 19:00:00", "cost_eur": 10.12, "measured_mwh": 139.8, "reported_mwh": 139.9, "imbalance_mwh": -0.1, "spot_eur": 60.93}, {"ts": "2026-08-13 20:00:00", "cost_eur": -14.23, "measured_mwh": 133.5, "reported_mwh": 133.2, "imbalance_mwh": 0.3, "spot_eur": 52.72}, {"ts": "2026-08-13 21:00:00", "cost_eur": 14.44, "measured_mwh": 131.9, "reported_mwh": 132.1, "imbalance_mwh": -0.2, "spot_eur": 47.22}, {"ts": "2026-08-13 22:00:00", "cost_eur": 8.45, "measured_mwh": 131.5, "reported_mwh": 131.7, "imbalance_mwh": -0.2, "spot_eur": 41.85}, {"ts": "2026-08-13 23:00:00", "cost_eur": 10.57, "measured_mwh": 133.0, "reported_mwh": 133.2, "imbalance_mwh": -0.2, "spot_eur": 37.06}, {"ts": "2026-08-14 00:00:00", "cost_eur": 14.87, "measured_mwh": 131.5, "reported_mwh": 131.8, "imbalance_mwh": -0.3, "spot_eur": 39.76}, {"ts": "2026-08-14 01:00:00", "cost_eur": 16.49, "measured_mwh": 132.1, "reported_mwh": 132.6, "imbalance_mwh": -0.4, "spot_eur": 33.81}, {"ts": "2026-08-14 02:00:00", "cost_eur": 4.68, "measured_mwh": 134.3, "reported_mwh": 134.4, "imbalance_mwh": -0.1, "spot_eur": 33.0}, {"ts": "2026-08-14 03:00:00", "cost_eur": -13.3, "measured_mwh": 134.1, "reported_mwh": 133.7, "imbalance_mwh": 0.4, "spot_eur": 35.18}, {"ts": "2026-08-14 04:00:00", "cost_eur": 10.52, "measured_mwh": 133.5, "reported_mwh": 133.8, "imbalance_mwh": -0.3, "spot_eur": 34.28}, {"ts": "2026-08-14 05:00:00", "cost_eur": -5.57, "measured_mwh": 133.0, "reported_mwh": 132.8, "imbalance_mwh": 0.2, "spot_eur": 43.86}, {"ts": "2026-08-14 06:00:00", "cost_eur": -16.19, "measured_mwh": 131.7, "reported_mwh": 131.4, "imbalance_mwh": 0.4, "spot_eur": 51.41}, {"ts": "2026-08-14 07:00:00", "cost_eur": 20.01, "measured_mwh": 139.7, "reported_mwh": 140.1, "imbalance_mwh": -0.3, "spot_eur": 54.21}, {"ts": "2026-08-14 08:00:00", "cost_eur": 26.25, "measured_mwh": 138.3, "reported_mwh": 138.7, "imbalance_mwh": -0.4, "spot_eur": 57.2}, {"ts": "2026-08-14 09:00:00", "cost_eur": 9.92, "measured_mwh": 139.9, "reported_mwh": 140.0, "imbalance_mwh": -0.1, "spot_eur": 56.02}, {"ts": "2026-08-14 10:00:00", "cost_eur": 9.44, "measured_mwh": 138.4, "reported_mwh": 138.5, "imbalance_mwh": -0.1, "spot_eur": 53.34}, {"ts": "2026-08-14 11:00:00", "cost_eur": 4.71, "measured_mwh": 132.2, "reported_mwh": 132.2, "imbalance_mwh": -0.1, "spot_eur": 50.2}, {"ts": "2026-08-14 12:00:00", "cost_eur": 18.98, "measured_mwh": 132.7, "reported_mwh": 133.0, "imbalance_mwh": -0.3, "spot_eur": 53.33}, {"ts": "2026-08-14 13:00:00", "cost_eur": 26.66, "measured_mwh": 133.3, "reported_mwh": 133.8, "imbalance_mwh": -0.5, "spot_eur": 51.86}, {"ts": "2026-08-14 14:00:00", "cost_eur": 20.32, "measured_mwh": 131.5, "reported_mwh": 131.8, "imbalance_mwh": -0.3, "spot_eur": 52.91}, {"ts": "2026-08-14 15:00:00", "cost_eur": 10.42, "measured_mwh": 133.7, "reported_mwh": 133.9, "imbalance_mwh": -0.2, "spot_eur": 54.6}, {"ts": "2026-08-14 16:00:00", "cost_eur": 26.8, "measured_mwh": 138.2, "reported_mwh": 138.6, "imbalance_mwh": -0.4, "spot_eur": 54.81}, {"ts": "2026-08-14 17:00:00", "cost_eur": -16.35, "measured_mwh": 139.8, "reported_mwh": 139.5, "imbalance_mwh": 0.3, "spot_eur": 56.18}, {"ts": "2026-08-14 18:00:00", "cost_eur": -12.81, "measured_mwh": 137.4, "reported_mwh": 137.1, "imbalance_mwh": 0.3, "spot_eur": 57.66}, {"ts": "2026-08-14 19:00:00", "cost_eur": -9.45, "measured_mwh": 139.0, "reported_mwh": 138.8, "imbalance_mwh": 0.2, "spot_eur": 56.26}, {"ts": "2026-08-14 20:00:00", "cost_eur": -0.46, "measured_mwh": 131.9, "reported_mwh": 131.8, "imbalance_mwh": 0.1, "spot_eur": 51.16}, {"ts": "2026-08-14 21:00:00", "cost_eur": -7.37, "measured_mwh": 134.0, "reported_mwh": 133.8, "imbalance_mwh": 0.2, "spot_eur": 46.94}, {"ts": "2026-08-14 22:00:00", "cost_eur": 0.92, "measured_mwh": 132.6, "reported_mwh": 132.6, "imbalance_mwh": 0.0, "spot_eur": 43.7}, {"ts": "2026-08-14 23:00:00", "cost_eur": -18.44, "measured_mwh": 134.7, "reported_mwh": 134.1, "imbalance_mwh": 0.6, "spot_eur": 37.23}, {"ts": "2026-08-15 00:00:00", "cost_eur": 3.14, "measured_mwh": 133.7, "reported_mwh": 133.8, "imbalance_mwh": -0.1, "spot_eur": 33.36}, {"ts": "2026-08-15 01:00:00", "cost_eur": 5.14, "measured_mwh": 132.8, "reported_mwh": 132.9, "imbalance_mwh": -0.1, "spot_eur": 34.92}, {"ts": "2026-08-15 02:00:00", "cost_eur": 11.3, "measured_mwh": 131.9, "reported_mwh": 132.2, "imbalance_mwh": -0.3, "spot_eur": 30.64}, {"ts": "2026-08-15 03:00:00", "cost_eur": -21.19, "measured_mwh": 133.6, "reported_mwh": 132.8, "imbalance_mwh": 0.7, "spot_eur": 33.16}, {"ts": "2026-08-15 04:00:00", "cost_eur": 8.01, "measured_mwh": 131.3, "reported_mwh": 131.5, "imbalance_mwh": -0.2, "spot_eur": 38.36}, {"ts": "2026-08-15 05:00:00", "cost_eur": 11.65, "measured_mwh": 132.2, "reported_mwh": 132.4, "imbalance_mwh": -0.2, "spot_eur": 43.95}, {"ts": "2026-08-15 06:00:00", "cost_eur": 22.15, "measured_mwh": 132.4, "reported_mwh": 132.7, "imbalance_mwh": -0.4, "spot_eur": 50.45}, {"ts": "2026-08-15 07:00:00", "cost_eur": 8.41, "measured_mwh": 138.8, "reported_mwh": 139.0, "imbalance_mwh": -0.1, "spot_eur": 53.22}, {"ts": "2026-08-15 08:00:00", "cost_eur": 27.9, "measured_mwh": 138.6, "reported_mwh": 139.0, "imbalance_mwh": -0.4, "spot_eur": 58.62}, {"ts": "2026-08-15 09:00:00", "cost_eur": 48.83, "measured_mwh": 137.8, "reported_mwh": 138.6, "imbalance_mwh": -0.8, "spot_eur": 56.92}, {"ts": "2026-08-15 10:00:00", "cost_eur": 50.51, "measured_mwh": 137.0, "reported_mwh": 137.9, "imbalance_mwh": -0.8, "spot_eur": 51.65}, {"ts": "2026-08-15 11:00:00", "cost_eur": 95.49, "measured_mwh": 129.3, "reported_mwh": 131.0, "imbalance_mwh": -1.7, "spot_eur": 51.45}, {"ts": "2026-08-15 12:00:00", "cost_eur": 91.03, "measured_mwh": 131.4, "reported_mwh": 133.0, "imbalance_mwh": -1.6, "spot_eur": 49.72}, {"ts": "2026-08-15 13:00:00", "cost_eur": 143.41, "measured_mwh": 129.2, "reported_mwh": 131.7, "imbalance_mwh": -2.5, "spot_eur": 52.26}, {"ts": "2026-08-15 14:00:00", "cost_eur": -19.02, "measured_mwh": 133.3, "reported_mwh": 132.9, "imbalance_mwh": 0.4, "spot_eur": 52.38}, {"ts": "2026-08-15 15:00:00", "cost_eur": 28.44, "measured_mwh": 133.2, "reported_mwh": 133.6, "imbalance_mwh": -0.5, "spot_eur": 53.87}, {"ts": "2026-08-15 16:00:00", "cost_eur": -10.72, "measured_mwh": 138.8, "reported_mwh": 138.5, "imbalance_mwh": 0.3, "spot_eur": 55.02}, {"ts": "2026-08-15 17:00:00", "cost_eur": 11.39, "measured_mwh": 137.8, "reported_mwh": 137.9, "imbalance_mwh": -0.1, "spot_eur": 56.16}, {"ts": "2026-08-15 18:00:00", "cost_eur": -8.23, "measured_mwh": 138.6, "reported_mwh": 138.4, "imbalance_mwh": 0.2, "spot_eur": 56.01}, {"ts": "2026-08-15 19:00:00", "cost_eur": -5.78, "measured_mwh": 139.9, "reported_mwh": 139.8, "imbalance_mwh": 0.1, "spot_eur": 59.05}, {"ts": "2026-08-15 20:00:00", "cost_eur": 12.25, "measured_mwh": 133.0, "reported_mwh": 133.2, "imbalance_mwh": -0.2, "spot_eur": 51.86}, {"ts": "2026-08-15 21:00:00", "cost_eur": -9.02, "measured_mwh": 132.8, "reported_mwh": 132.5, "imbalance_mwh": 0.2, "spot_eur": 45.29}, {"ts": "2026-08-15 22:00:00", "cost_eur": -7.47, "measured_mwh": 134.6, "reported_mwh": 134.4, "imbalance_mwh": 0.2, "spot_eur": 41.99}, {"ts": "2026-08-15 23:00:00", "cost_eur": -11.76, "measured_mwh": 133.8, "reported_mwh": 133.5, "imbalance_mwh": 0.4, "spot_eur": 37.58}, {"ts": "2026-08-16 00:00:00", "cost_eur": 13.71, "measured_mwh": 134.1, "reported_mwh": 134.5, "imbalance_mwh": -0.3, "spot_eur": 36.68}, {"ts": "2026-08-16 01:00:00", "cost_eur": -7.52, "measured_mwh": 132.6, "reported_mwh": 132.3, "imbalance_mwh": 0.3, "spot_eur": 33.42}, {"ts": "2026-08-16 02:00:00", "cost_eur": -4.86, "measured_mwh": 131.5, "reported_mwh": 131.3, "imbalance_mwh": 0.2, "spot_eur": 34.53}, {"ts": "2026-08-16 03:00:00", "cost_eur": 30.86, "measured_mwh": 132.0, "reported_mwh": 132.8, "imbalance_mwh": -0.8, "spot_eur": 35.07}, {"ts": "2026-08-16 04:00:00", "cost_eur": 18.31, "measured_mwh": 132.4, "reported_mwh": 132.8, "imbalance_mwh": -0.4, "spot_eur": 37.84}, {"ts": "2026-08-16 05:00:00", "cost_eur": 0.95, "measured_mwh": 132.1, "reported_mwh": 132.1, "imbalance_mwh": -0.0, "spot_eur": 41.58}, {"ts": "2026-08-16 06:00:00", "cost_eur": -9.15, "measured_mwh": 132.9, "reported_mwh": 132.6, "imbalance_mwh": 0.2, "spot_eur": 47.21}, {"ts": "2026-08-16 07:00:00", "cost_eur": -5.86, "measured_mwh": 138.2, "reported_mwh": 138.1, "imbalance_mwh": 0.1, "spot_eur": 51.91}, {"ts": "2026-08-16 08:00:00", "cost_eur": 13.35, "measured_mwh": 138.2, "reported_mwh": 138.4, "imbalance_mwh": -0.2, "spot_eur": 57.8}, {"ts": "2026-08-16 09:00:00", "cost_eur": 8.15, "measured_mwh": 139.0, "reported_mwh": 139.2, "imbalance_mwh": -0.1, "spot_eur": 54.32}, {"ts": "2026-08-16 10:00:00", "cost_eur": 3.93, "measured_mwh": 138.9, "reported_mwh": 139.0, "imbalance_mwh": -0.0, "spot_eur": 53.03}, {"ts": "2026-08-16 11:00:00", "cost_eur": 17.36, "measured_mwh": 132.4, "reported_mwh": 132.7, "imbalance_mwh": -0.3, "spot_eur": 50.6}, {"ts": "2026-08-16 12:00:00", "cost_eur": 28.31, "measured_mwh": 132.7, "reported_mwh": 133.2, "imbalance_mwh": -0.5, "spot_eur": 51.46}, {"ts": "2026-08-16 13:00:00", "cost_eur": -18.65, "measured_mwh": 133.8, "reported_mwh": 133.4, "imbalance_mwh": 0.4, "spot_eur": 54.37}, {"ts": "2026-08-16 14:00:00", "cost_eur": -3.32, "measured_mwh": 132.7, "reported_mwh": 132.6, "imbalance_mwh": 0.1, "spot_eur": 51.86}, {"ts": "2026-08-16 15:00:00", "cost_eur": -3.42, "measured_mwh": 132.2, "reported_mwh": 132.1, "imbalance_mwh": 0.1, "spot_eur": 53.36}, {"ts": "2026-08-16 16:00:00", "cost_eur": 10.54, "measured_mwh": 137.9, "reported_mwh": 138.1, "imbalance_mwh": -0.2, "spot_eur": 54.35}, {"ts": "2026-08-16 17:00:00", "cost_eur": -21.71, "measured_mwh": 140.0, "reported_mwh": 139.6, "imbalance_mwh": 0.4, "spot_eur": 56.1}, {"ts": "2026-08-16 18:00:00", "cost_eur": -6.56, "measured_mwh": 139.5, "reported_mwh": 139.4, "imbalance_mwh": 0.2, "spot_eur": 58.06}, {"ts": "2026-08-16 19:00:00", "cost_eur": -4.56, "measured_mwh": 138.6, "reported_mwh": 138.5, "imbalance_mwh": 0.1, "spot_eur": 57.64}, {"ts": "2026-08-16 20:00:00", "cost_eur": 16.82, "measured_mwh": 132.8, "reported_mwh": 133.0, "imbalance_mwh": -0.3, "spot_eur": 53.06}, {"ts": "2026-08-16 21:00:00", "cost_eur": 25.57, "measured_mwh": 132.6, "reported_mwh": 133.1, "imbalance_mwh": -0.5, "spot_eur": 48.24}, {"ts": "2026-08-16 22:00:00", "cost_eur": 8.6, "measured_mwh": 133.6, "reported_mwh": 133.8, "imbalance_mwh": -0.2, "spot_eur": 40.41}, {"ts": "2026-08-16 23:00:00", "cost_eur": 23.61, "measured_mwh": 133.1, "reported_mwh": 133.7, "imbalance_mwh": -0.6, "spot_eur": 37.0}, {"ts": "2026-08-17 00:00:00", "cost_eur": 3.63, "measured_mwh": 133.2, "reported_mwh": 133.3, "imbalance_mwh": -0.1, "spot_eur": 38.98}, {"ts": "2026-08-17 01:00:00", "cost_eur": -4.9, "measured_mwh": 134.4, "reported_mwh": 134.2, "imbalance_mwh": 0.2, "spot_eur": 34.73}, {"ts": "2026-08-17 02:00:00", "cost_eur": 26.59, "measured_mwh": 132.1, "reported_mwh": 132.8, "imbalance_mwh": -0.7, "spot_eur": 32.67}, {"ts": "2026-08-17 03:00:00", "cost_eur": 12.71, "measured_mwh": 131.6, "reported_mwh": 131.9, "imbalance_mwh": -0.3, "spot_eur": 36.11}, {"ts": "2026-08-17 04:00:00", "cost_eur": 3.54, "measured_mwh": 133.1, "reported_mwh": 133.2, "imbalance_mwh": -0.1, "spot_eur": 36.82}, {"ts": "2026-08-17 05:00:00", "cost_eur": 4.34, "measured_mwh": 132.7, "reported_mwh": 132.7, "imbalance_mwh": -0.1, "spot_eur": 40.89}, {"ts": "2026-08-17 06:00:00", "cost_eur": -29.72, "measured_mwh": 132.4, "reported_mwh": 131.6, "imbalance_mwh": 0.7, "spot_eur": 48.25}, {"ts": "2026-08-17 07:00:00", "cost_eur": 4.99, "measured_mwh": 137.9, "reported_mwh": 138.0, "imbalance_mwh": -0.0, "spot_eur": 54.21}, {"ts": "2026-08-17 08:00:00", "cost_eur": 15.84, "measured_mwh": 140.4, "reported_mwh": 140.6, "imbalance_mwh": -0.2, "spot_eur": 53.52}, {"ts": "2026-08-17 09:00:00", "cost_eur": 14.39, "measured_mwh": 137.8, "reported_mwh": 138.0, "imbalance_mwh": -0.2, "spot_eur": 54.11}, {"ts": "2026-08-17 10:00:00", "cost_eur": -37.6, "measured_mwh": 139.9, "reported_mwh": 139.1, "imbalance_mwh": 0.8, "spot_eur": 52.23}, {"ts": "2026-08-17 11:00:00", "cost_eur": 11.27, "measured_mwh": 132.6, "reported_mwh": 132.7, "imbalance_mwh": -0.2, "spot_eur": 51.73}, {"ts": "2026-08-17 12:00:00", "cost_eur": 9.89, "measured_mwh": 132.1, "reported_mwh": 132.3, "imbalance_mwh": -0.2, "spot_eur": 49.24}, {"ts": "2026-08-17 13:00:00", "cost_eur": 13.79, "measured_mwh": 133.3, "reported_mwh": 133.5, "imbalance_mwh": -0.2, "spot_eur": 51.64}, {"ts": "2026-08-17 14:00:00", "cost_eur": -2.45, "measured_mwh": 133.4, "reported_mwh": 133.4, "imbalance_mwh": 0.1, "spot_eur": 54.5}, {"ts": "2026-08-17 15:00:00", "cost_eur": -12.36, "measured_mwh": 132.7, "reported_mwh": 132.4, "imbalance_mwh": 0.3, "spot_eur": 54.94}, {"ts": "2026-08-17 16:00:00", "cost_eur": 14.08, "measured_mwh": 138.7, "reported_mwh": 138.9, "imbalance_mwh": -0.2, "spot_eur": 55.87}, {"ts": "2026-08-17 17:00:00", "cost_eur": 43.83, "measured_mwh": 138.4, "reported_mwh": 139.1, "imbalance_mwh": -0.7, "spot_eur": 55.34}, {"ts": "2026-08-17 18:00:00", "cost_eur": -37.23, "measured_mwh": 140.1, "reported_mwh": 139.4, "imbalance_mwh": 0.7, "spot_eur": 59.95}, {"ts": "2026-08-17 19:00:00", "cost_eur": 18.83, "measured_mwh": 139.4, "reported_mwh": 139.7, "imbalance_mwh": -0.3, "spot_eur": 56.71}, {"ts": "2026-08-17 20:00:00", "cost_eur": -10.11, "measured_mwh": 134.6, "reported_mwh": 134.4, "imbalance_mwh": 0.3, "spot_eur": 51.82}, {"ts": "2026-08-17 21:00:00", "cost_eur": -10.16, "measured_mwh": 134.1, "reported_mwh": 133.8, "imbalance_mwh": 0.2, "spot_eur": 46.79}, {"ts": "2026-08-17 22:00:00", "cost_eur": -8.56, "measured_mwh": 135.1, "reported_mwh": 134.8, "imbalance_mwh": 0.2, "spot_eur": 40.77}, {"ts": "2026-08-17 23:00:00", "cost_eur": 3.6, "measured_mwh": 133.9, "reported_mwh": 134.0, "imbalance_mwh": -0.1, "spot_eur": 36.39}, {"ts": "2026-08-18 00:00:00", "cost_eur": -5.43, "measured_mwh": 132.7, "reported_mwh": 132.5, "imbalance_mwh": 0.2, "spot_eur": 36.74}, {"ts": "2026-08-18 01:00:00", "cost_eur": -5.38, "measured_mwh": 133.1, "reported_mwh": 132.9, "imbalance_mwh": 0.2, "spot_eur": 32.21}, {"ts": "2026-08-18 02:00:00", "cost_eur": 12.27, "measured_mwh": 133.0, "reported_mwh": 133.3, "imbalance_mwh": -0.3, "spot_eur": 32.81}, {"ts": "2026-08-18 03:00:00", "cost_eur": -11.96, "measured_mwh": 134.7, "reported_mwh": 134.3, "imbalance_mwh": 0.4, "spot_eur": 34.06}, {"ts": "2026-08-18 04:00:00", "cost_eur": 10.12, "measured_mwh": 133.0, "reported_mwh": 133.3, "imbalance_mwh": -0.2, "spot_eur": 35.34}, {"ts": "2026-08-18 05:00:00", "cost_eur": -2.27, "measured_mwh": 132.2, "reported_mwh": 132.1, "imbalance_mwh": 0.1, "spot_eur": 41.2}, {"ts": "2026-08-18 06:00:00", "cost_eur": -3.92, "measured_mwh": 133.8, "reported_mwh": 133.7, "imbalance_mwh": 0.1, "spot_eur": 49.7}, {"ts": "2026-08-18 07:00:00", "cost_eur": -5.1, "measured_mwh": 139.4, "reported_mwh": 139.2, "imbalance_mwh": 0.1, "spot_eur": 54.19}, {"ts": "2026-08-18 08:00:00", "cost_eur": -9.12, "measured_mwh": 140.5, "reported_mwh": 140.3, "imbalance_mwh": 0.2, "spot_eur": 56.25}, {"ts": "2026-08-18 09:00:00", "cost_eur": 71.85, "measured_mwh": 137.4, "reported_mwh": 138.6, "imbalance_mwh": -1.2, "spot_eur": 51.72}, {"ts": "2026-08-18 10:00:00", "cost_eur": -10.66, "measured_mwh": 140.0, "reported_mwh": 139.8, "imbalance_mwh": 0.3, "spot_eur": 50.73}, {"ts": "2026-08-18 11:00:00", "cost_eur": 35.73, "measured_mwh": 132.0, "reported_mwh": 132.6, "imbalance_mwh": -0.6, "spot_eur": 51.56}, {"ts": "2026-08-18 12:00:00", "cost_eur": -2.0, "measured_mwh": 133.0, "reported_mwh": 132.9, "imbalance_mwh": 0.1, "spot_eur": 51.07}, {"ts": "2026-08-18 13:00:00", "cost_eur": -37.77, "measured_mwh": 133.4, "reported_mwh": 132.6, "imbalance_mwh": 0.8, "spot_eur": 51.82}, {"ts": "2026-08-18 14:00:00", "cost_eur": -17.56, "measured_mwh": 133.0, "reported_mwh": 132.6, "imbalance_mwh": 0.4, "spot_eur": 51.96}, {"ts": "2026-08-18 15:00:00", "cost_eur": 21.4, "measured_mwh": 132.9, "reported_mwh": 133.2, "imbalance_mwh": -0.4, "spot_eur": 54.03}, {"ts": "2026-08-18 16:00:00", "cost_eur": 6.24, "measured_mwh": 139.0, "reported_mwh": 139.1, "imbalance_mwh": -0.0, "spot_eur": 56.76}, {"ts": "2026-08-18 17:00:00", "cost_eur": -7.59, "measured_mwh": 139.7, "reported_mwh": 139.5, "imbalance_mwh": 0.2, "spot_eur": 55.81}, {"ts": "2026-08-18 18:00:00", "cost_eur": 31.85, "measured_mwh": 139.3, "reported_mwh": 139.8, "imbalance_mwh": -0.5, "spot_eur": 61.61}, {"ts": "2026-08-18 19:00:00", "cost_eur": 32.22, "measured_mwh": 137.8, "reported_mwh": 138.3, "imbalance_mwh": -0.5, "spot_eur": 58.58}, {"ts": "2026-08-18 20:00:00", "cost_eur": 3.92, "measured_mwh": 134.2, "reported_mwh": 134.3, "imbalance_mwh": -0.1, "spot_eur": 49.62}, {"ts": "2026-08-18 21:00:00", "cost_eur": 2121.85, "measured_mwh": 91.1, "reported_mwh": 132.8, "imbalance_mwh": -41.7, "spot_eur": 46.25}, {"ts": "2026-08-18 22:00:00", "cost_eur": 9.0, "measured_mwh": 131.9, "reported_mwh": 132.1, "imbalance_mwh": -0.2, "spot_eur": 41.11}, {"ts": "2026-08-18 23:00:00", "cost_eur": -0.5, "measured_mwh": 132.8, "reported_mwh": 132.8, "imbalance_mwh": 0.0, "spot_eur": 35.93}, {"ts": "2026-08-19 00:00:00", "cost_eur": 13.05, "measured_mwh": 134.7, "reported_mwh": 135.0, "imbalance_mwh": -0.3, "spot_eur": 34.88}, {"ts": "2026-08-19 01:00:00", "cost_eur": 29.1, "measured_mwh": 131.5, "reported_mwh": 132.3, "imbalance_mwh": -0.8, "spot_eur": 33.07}, {"ts": "2026-08-19 02:00:00", "cost_eur": 1.59, "measured_mwh": 132.9, "reported_mwh": 132.9, "imbalance_mwh": -0.0, "spot_eur": 31.17}, {"ts": "2026-08-19 03:00:00", "cost_eur": -2.33, "measured_mwh": 133.1, "reported_mwh": 133.0, "imbalance_mwh": 0.1, "spot_eur": 35.35}, {"ts": "2026-08-19 04:00:00", "cost_eur": 19.96, "measured_mwh": 132.4, "reported_mwh": 132.9, "imbalance_mwh": -0.5, "spot_eur": 37.24}, {"ts": "2026-08-19 05:00:00", "cost_eur": -16.82, "measured_mwh": 133.3, "reported_mwh": 132.9, "imbalance_mwh": 0.4, "spot_eur": 42.47}, {"ts": "2026-08-19 06:00:00", "cost_eur": -9.35, "measured_mwh": 131.0, "reported_mwh": 130.8, "imbalance_mwh": 0.2, "spot_eur": 48.2}, {"ts": "2026-08-19 07:00:00", "cost_eur": 29.3, "measured_mwh": 138.4, "reported_mwh": 138.9, "imbalance_mwh": -0.5, "spot_eur": 51.23}, {"ts": "2026-08-19 08:00:00", "cost_eur": -5.04, "measured_mwh": 139.5, "reported_mwh": 139.3, "imbalance_mwh": 0.2, "spot_eur": 55.97}, {"ts": "2026-08-19 09:00:00", "cost_eur": 22.73, "measured_mwh": 137.6, "reported_mwh": 138.0, "imbalance_mwh": -0.4, "spot_eur": 53.86}, {"ts": "2026-08-19 10:00:00", "cost_eur": 53.54, "measured_mwh": 138.1, "reported_mwh": 139.1, "imbalance_mwh": -0.9, "spot_eur": 51.78}, {"ts": "2026-08-19 11:00:00", "cost_eur": -12.59, "measured_mwh": 132.9, "reported_mwh": 132.6, "imbalance_mwh": 0.3, "spot_eur": 49.55}, {"ts": "2026-08-19 12:00:00", "cost_eur": 5.33, "measured_mwh": 131.5, "reported_mwh": 131.6, "imbalance_mwh": -0.1, "spot_eur": 50.72}, {"ts": "2026-08-19 13:00:00", "cost_eur": 5.82, "measured_mwh": 132.4, "reported_mwh": 132.5, "imbalance_mwh": -0.1, "spot_eur": 51.05}, {"ts": "2026-08-19 14:00:00", "cost_eur": -1.13, "measured_mwh": 132.8, "reported_mwh": 132.7, "imbalance_mwh": 0.1, "spot_eur": 51.14}, {"ts": "2026-08-19 15:00:00", "cost_eur": -36.34, "measured_mwh": 135.0, "reported_mwh": 134.3, "imbalance_mwh": 0.8, "spot_eur": 53.14}, {"ts": "2026-08-19 16:00:00", "cost_eur": 19.01, "measured_mwh": 139.3, "reported_mwh": 139.7, "imbalance_mwh": -0.3, "spot_eur": 53.41}, {"ts": "2026-08-19 17:00:00", "cost_eur": -3.36, "measured_mwh": 137.7, "reported_mwh": 137.6, "imbalance_mwh": 0.1, "spot_eur": 53.39}, {"ts": "2026-08-19 18:00:00", "cost_eur": 5.66, "measured_mwh": 139.3, "reported_mwh": 139.3, "imbalance_mwh": -0.0, "spot_eur": 57.18}, {"ts": "2026-08-19 19:00:00", "cost_eur": -33.63, "measured_mwh": 141.3, "reported_mwh": 140.6, "imbalance_mwh": 0.7, "spot_eur": 56.24}, {"ts": "2026-08-19 20:00:00", "cost_eur": 17.35, "measured_mwh": 132.9, "reported_mwh": 133.2, "imbalance_mwh": -0.3, "spot_eur": 51.94}, {"ts": "2026-08-19 21:00:00", "cost_eur": 1.76, "measured_mwh": 133.3, "reported_mwh": 133.3, "imbalance_mwh": 0.0, "spot_eur": 46.28}, {"ts": "2026-08-19 22:00:00", "cost_eur": 12.15, "measured_mwh": 132.3, "reported_mwh": 132.6, "imbalance_mwh": -0.3, "spot_eur": 40.25}, {"ts": "2026-08-19 23:00:00", "cost_eur": 0.45, "measured_mwh": 133.5, "reported_mwh": 133.5, "imbalance_mwh": 0.0, "spot_eur": 38.38}, {"ts": "2026-08-20 00:00:00", "cost_eur": 5.44, "measured_mwh": 133.1, "reported_mwh": 133.2, "imbalance_mwh": -0.1, "spot_eur": 36.19}, {"ts": "2026-08-20 01:00:00", "cost_eur": 19.24, "measured_mwh": 132.7, "reported_mwh": 133.2, "imbalance_mwh": -0.5, "spot_eur": 33.01}, {"ts": "2026-08-20 02:00:00", "cost_eur": 8.08, "measured_mwh": 134.8, "reported_mwh": 135.0, "imbalance_mwh": -0.1, "spot_eur": 30.17}, {"ts": "2026-08-20 03:00:00", "cost_eur": 15.06, "measured_mwh": 133.3, "reported_mwh": 133.7, "imbalance_mwh": -0.4, "spot_eur": 34.08}, {"ts": "2026-08-20 04:00:00", "cost_eur": -7.74, "measured_mwh": 132.8, "reported_mwh": 132.5, "imbalance_mwh": 0.3, "spot_eur": 37.4}, {"ts": "2026-08-20 05:00:00", "cost_eur": -31.38, "measured_mwh": 133.9, "reported_mwh": 133.0, "imbalance_mwh": 0.9, "spot_eur": 39.61}, {"ts": "2026-08-20 06:00:00", "cost_eur": 3.68, "measured_mwh": 133.3, "reported_mwh": 133.3, "imbalance_mwh": -0.1, "spot_eur": 49.09}, {"ts": "2026-08-20 07:00:00", "cost_eur": 13.26, "measured_mwh": 137.9, "reported_mwh": 138.1, "imbalance_mwh": -0.2, "spot_eur": 52.6}, {"ts": "2026-08-20 08:00:00", "cost_eur": -6.31, "measured_mwh": 140.8, "reported_mwh": 140.7, "imbalance_mwh": 0.1, "spot_eur": 53.97}, {"ts": "2026-08-20 09:00:00", "cost_eur": 35.26, "measured_mwh": 138.2, "reported_mwh": 138.9, "imbalance_mwh": -0.6, "spot_eur": 50.88}, {"ts": "2026-08-20 10:00:00", "cost_eur": -35.76, "measured_mwh": 138.4, "reported_mwh": 137.6, "imbalance_mwh": 0.8, "spot_eur": 52.28}, {"ts": "2026-08-20 11:00:00", "cost_eur": -8.89, "measured_mwh": 132.1, "reported_mwh": 131.9, "imbalance_mwh": 0.2, "spot_eur": 48.31}, {"ts": "2026-08-20 12:00:00", "cost_eur": 6.45, "measured_mwh": 132.2, "reported_mwh": 132.3, "imbalance_mwh": -0.1, "spot_eur": 50.74}, {"ts": "2026-08-20 13:00:00", "cost_eur": -12.68, "measured_mwh": 134.6, "reported_mwh": 134.3, "imbalance_mwh": 0.3, "spot_eur": 51.15}, {"ts": "2026-08-20 14:00:00", "cost_eur": 9.65, "measured_mwh": 133.0, "reported_mwh": 133.2, "imbalance_mwh": -0.2, "spot_eur": 51.04}, {"ts": "2026-08-20 15:00:00", "cost_eur": -4.21, "measured_mwh": 132.8, "reported_mwh": 132.6, "imbalance_mwh": 0.1, "spot_eur": 50.66}, {"ts": "2026-08-20 16:00:00", "cost_eur": 2.77, "measured_mwh": 138.1, "reported_mwh": 138.1, "imbalance_mwh": 0.0, "spot_eur": 54.4}, {"ts": "2026-08-20 17:00:00", "cost_eur": 35.36, "measured_mwh": 139.5, "reported_mwh": 140.1, "imbalance_mwh": -0.6, "spot_eur": 54.49}, {"ts": "2026-08-20 18:00:00", "cost_eur": 5.32, "measured_mwh": 138.1, "reported_mwh": 138.2, "imbalance_mwh": -0.0, "spot_eur": 56.61}, {"ts": "2026-08-20 19:00:00", "cost_eur": -32.79, "measured_mwh": 137.9, "reported_mwh": 137.2, "imbalance_mwh": 0.7, "spot_eur": 54.38}, {"ts": "2026-08-20 20:00:00", "cost_eur": 2.51, "measured_mwh": 133.3, "reported_mwh": 133.3, "imbalance_mwh": -0.0, "spot_eur": 49.37}, {"ts": "2026-08-20 21:00:00", "cost_eur": 11.41, "measured_mwh": 133.5, "reported_mwh": 133.7, "imbalance_mwh": -0.2, "spot_eur": 43.22}, {"ts": "2026-08-20 22:00:00", "cost_eur": -0.13, "measured_mwh": 131.8, "reported_mwh": 131.7, "imbalance_mwh": 0.1, "spot_eur": 41.59}, {"ts": "2026-08-20 23:00:00", "cost_eur": 14.32, "measured_mwh": 133.0, "reported_mwh": 133.3, "imbalance_mwh": -0.3, "spot_eur": 37.29}, {"ts": "2026-08-21 00:00:00", "cost_eur": -5.09, "measured_mwh": 133.3, "reported_mwh": 133.1, "imbalance_mwh": 0.2, "spot_eur": 33.27}, {"ts": "2026-08-21 01:00:00", "cost_eur": -34.16, "measured_mwh": 133.5, "reported_mwh": 132.4, "imbalance_mwh": 1.1, "spot_eur": 34.19}, {"ts": "2026-08-21 02:00:00", "cost_eur": -9.11, "measured_mwh": 133.6, "reported_mwh": 133.2, "imbalance_mwh": 0.3, "spot_eur": 33.5}, {"ts": "2026-08-21 03:00:00", "cost_eur": -2.41, "measured_mwh": 134.9, "reported_mwh": 134.8, "imbalance_mwh": 0.1, "spot_eur": 35.5}, {"ts": "2026-08-21 04:00:00", "cost_eur": -14.05, "measured_mwh": 132.5, "reported_mwh": 132.1, "imbalance_mwh": 0.4, "spot_eur": 37.98}, {"ts": "2026-08-21 05:00:00", "cost_eur": -6.86, "measured_mwh": 133.4, "reported_mwh": 133.1, "imbalance_mwh": 0.2, "spot_eur": 39.63}, {"ts": "2026-08-21 06:00:00", "cost_eur": 20.81, "measured_mwh": 131.9, "reported_mwh": 132.3, "imbalance_mwh": -0.4, "spot_eur": 51.77}, {"ts": "2026-08-21 07:00:00", "cost_eur": 3.45, "measured_mwh": 141.4, "reported_mwh": 141.4, "imbalance_mwh": -0.0, "spot_eur": 53.1}, {"ts": "2026-08-21 08:00:00", "cost_eur": 11.81, "measured_mwh": 140.7, "reported_mwh": 140.9, "imbalance_mwh": -0.2, "spot_eur": 54.68}, {"ts": "2026-08-21 09:00:00", "cost_eur": -15.75, "measured_mwh": 139.1, "reported_mwh": 138.8, "imbalance_mwh": 0.3, "spot_eur": 55.85}, {"ts": "2026-08-21 10:00:00", "cost_eur": -39.51, "measured_mwh": 140.6, "reported_mwh": 139.8, "imbalance_mwh": 0.8, "spot_eur": 52.25}, {"ts": "2026-08-21 11:00:00", "cost_eur": 2.47, "measured_mwh": 132.9, "reported_mwh": 132.9, "imbalance_mwh": -0.0, "spot_eur": 49.37}, {"ts": "2026-08-21 12:00:00", "cost_eur": 19.23, "measured_mwh": 133.2, "reported_mwh": 133.5, "imbalance_mwh": -0.4, "spot_eur": 48.69}, {"ts": "2026-08-21 13:00:00", "cost_eur": 27.78, "measured_mwh": 132.7, "reported_mwh": 133.2, "imbalance_mwh": -0.5, "spot_eur": 49.54}, {"ts": "2026-08-21 14:00:00", "cost_eur": -5.91, "measured_mwh": 133.0, "reported_mwh": 132.8, "imbalance_mwh": 0.2, "spot_eur": 51.85}, {"ts": "2026-08-21 15:00:00", "cost_eur": 43.66, "measured_mwh": 133.8, "reported_mwh": 134.5, "imbalance_mwh": -0.8, "spot_eur": 51.55}, {"ts": "2026-08-21 16:00:00", "cost_eur": 143.4, "measured_mwh": 137.5, "reported_mwh": 139.9, "imbalance_mwh": -2.4, "spot_eur": 53.87}, {"ts": "2026-08-21 17:00:00", "cost_eur": 39.06, "measured_mwh": 137.4, "reported_mwh": 138.0, "imbalance_mwh": -0.6, "spot_eur": 58.21}, {"ts": "2026-08-21 18:00:00", "cost_eur": -14.24, "measured_mwh": 139.5, "reported_mwh": 139.2, "imbalance_mwh": 0.3, "spot_eur": 58.87}, {"ts": "2026-08-21 19:00:00", "cost_eur": -20.07, "measured_mwh": 138.3, "reported_mwh": 137.9, "imbalance_mwh": 0.4, "spot_eur": 55.15}, {"ts": "2026-08-21 20:00:00", "cost_eur": 7.32, "measured_mwh": 132.8, "reported_mwh": 132.9, "imbalance_mwh": -0.1, "spot_eur": 49.4}, {"ts": "2026-08-21 21:00:00", "cost_eur": 10.44, "measured_mwh": 132.6, "reported_mwh": 132.7, "imbalance_mwh": -0.2, "spot_eur": 45.37}, {"ts": "2026-08-21 22:00:00", "cost_eur": -25.68, "measured_mwh": 133.2, "reported_mwh": 132.4, "imbalance_mwh": 0.7, "spot_eur": 39.88}, {"ts": "2026-08-21 23:00:00", "cost_eur": 26.58, "measured_mwh": 133.8, "reported_mwh": 134.5, "imbalance_mwh": -0.7, "spot_eur": 36.62}, {"ts": "2026-08-22 00:00:00", "cost_eur": -25.0, "measured_mwh": 134.2, "reported_mwh": 133.4, "imbalance_mwh": 0.8, "spot_eur": 36.55}, {"ts": "2026-08-22 01:00:00", "cost_eur": 0.83, "measured_mwh": 131.7, "reported_mwh": 131.7, "imbalance_mwh": 0.0, "spot_eur": 31.62}, {"ts": "2026-08-22 02:00:00", "cost_eur": -8.48, "measured_mwh": 134.4, "reported_mwh": 134.1, "imbalance_mwh": 0.3, "spot_eur": 34.88}, {"ts": "2026-08-22 03:00:00", "cost_eur": 0.15, "measured_mwh": 133.6, "reported_mwh": 133.6, "imbalance_mwh": 0.0, "spot_eur": 34.91}, {"ts": "2026-08-22 04:00:00", "cost_eur": 9.12, "measured_mwh": 133.9, "reported_mwh": 134.1, "imbalance_mwh": -0.2, "spot_eur": 34.01}, {"ts": "2026-08-22 05:00:00", "cost_eur": 8.87, "measured_mwh": 131.7, "reported_mwh": 131.8, "imbalance_mwh": -0.2, "spot_eur": 43.46}, {"ts": "2026-08-22 06:00:00", "cost_eur": 39.93, "measured_mwh": 130.9, "reported_mwh": 131.6, "imbalance_mwh": -0.7, "spot_eur": 49.05}, {"ts": "2026-08-22 07:00:00", "cost_eur": -5.31, "measured_mwh": 140.0, "reported_mwh": 139.9, "imbalance_mwh": 0.1, "spot_eur": 53.62}, {"ts": "2026-08-22 08:00:00", "cost_eur": -6.94, "measured_mwh": 139.7, "reported_mwh": 139.6, "imbalance_mwh": 0.2, "spot_eur": 55.5}, {"ts": "2026-08-22 09:00:00", "cost_eur": 33.31, "measured_mwh": 138.4, "reported_mwh": 138.9, "imbalance_mwh": -0.6, "spot_eur": 52.21}, {"ts": "2026-08-22 10:00:00", "cost_eur": -9.29, "measured_mwh": 139.0, "reported_mwh": 138.8, "imbalance_mwh": 0.2, "spot_eur": 51.63}, {"ts": "2026-08-22 11:00:00", "cost_eur": 13.12, "measured_mwh": 132.1, "reported_mwh": 132.4, "imbalance_mwh": -0.3, "spot_eur": 47.7}, {"ts": "2026-08-22 12:00:00", "cost_eur": -12.52, "measured_mwh": 133.5, "reported_mwh": 133.2, "imbalance_mwh": 0.3, "spot_eur": 49.7}, {"ts": "2026-08-22 13:00:00", "cost_eur": 8.29, "measured_mwh": 133.4, "reported_mwh": 133.5, "imbalance_mwh": -0.1, "spot_eur": 48.24}, {"ts": "2026-08-22 14:00:00", "cost_eur": -28.51, "measured_mwh": 133.6, "reported_mwh": 133.0, "imbalance_mwh": 0.6, "spot_eur": 51.93}, {"ts": "2026-08-22 15:00:00", "cost_eur": -9.81, "measured_mwh": 133.1, "reported_mwh": 132.9, "imbalance_mwh": 0.2, "spot_eur": 52.19}, {"ts": "2026-08-22 16:00:00", "cost_eur": 6.33, "measured_mwh": 140.8, "reported_mwh": 140.9, "imbalance_mwh": -0.1, "spot_eur": 53.68}, {"ts": "2026-08-22 17:00:00", "cost_eur": 103.55, "measured_mwh": 137.4, "reported_mwh": 139.1, "imbalance_mwh": -1.7, "spot_eur": 56.37}, {"ts": "2026-08-22 18:00:00", "cost_eur": -28.0, "measured_mwh": 138.5, "reported_mwh": 138.0, "imbalance_mwh": 0.6, "spot_eur": 56.56}, {"ts": "2026-08-22 19:00:00", "cost_eur": -25.85, "measured_mwh": 138.6, "reported_mwh": 138.0, "imbalance_mwh": 0.5, "spot_eur": 55.23}, {"ts": "2026-08-22 20:00:00", "cost_eur": 9.52, "measured_mwh": 133.5, "reported_mwh": 133.6, "imbalance_mwh": -0.1, "spot_eur": 50.63}, {"ts": "2026-08-22 21:00:00", "cost_eur": 11.26, "measured_mwh": 131.6, "reported_mwh": 131.8, "imbalance_mwh": -0.2, "spot_eur": 46.93}, {"ts": "2026-08-22 22:00:00", "cost_eur": -18.53, "measured_mwh": 133.7, "reported_mwh": 133.1, "imbalance_mwh": 0.5, "spot_eur": 40.36}, {"ts": "2026-08-22 23:00:00", "cost_eur": 15.29, "measured_mwh": 133.2, "reported_mwh": 133.6, "imbalance_mwh": -0.4, "spot_eur": 33.1}, {"ts": "2026-08-23 00:00:00", "cost_eur": -16.96, "measured_mwh": 134.7, "reported_mwh": 134.2, "imbalance_mwh": 0.6, "spot_eur": 34.26}, {"ts": "2026-08-23 01:00:00", "cost_eur": -10.79, "measured_mwh": 132.4, "reported_mwh": 132.0, "imbalance_mwh": 0.4, "spot_eur": 32.39}, {"ts": "2026-08-23 02:00:00", "cost_eur": -9.14, "measured_mwh": 133.9, "reported_mwh": 133.5, "imbalance_mwh": 0.4, "spot_eur": 30.87}, {"ts": "2026-08-23 03:00:00", "cost_eur": -11.3, "measured_mwh": 132.8, "reported_mwh": 132.5, "imbalance_mwh": 0.4, "spot_eur": 33.94}, {"ts": "2026-08-23 04:00:00", "cost_eur": 5.76, "measured_mwh": 130.8, "reported_mwh": 131.0, "imbalance_mwh": -0.1, "spot_eur": 35.11}, {"ts": "2026-08-23 05:00:00", "cost_eur": 6.13, "measured_mwh": 133.0, "reported_mwh": 133.1, "imbalance_mwh": -0.1, "spot_eur": 40.83}, {"ts": "2026-08-23 06:00:00", "cost_eur": -3.08, "measured_mwh": 132.5, "reported_mwh": 132.4, "imbalance_mwh": 0.1, "spot_eur": 48.92}, {"ts": "2026-08-23 07:00:00", "cost_eur": 15.97, "measured_mwh": 138.8, "reported_mwh": 139.0, "imbalance_mwh": -0.2, "spot_eur": 53.75}, {"ts": "2026-08-23 08:00:00", "cost_eur": 14.88, "measured_mwh": 138.6, "reported_mwh": 138.8, "imbalance_mwh": -0.2, "spot_eur": 56.54}, {"ts": "2026-08-23 09:00:00", "cost_eur": 15.77, "measured_mwh": 138.6, "reported_mwh": 138.8, "imbalance_mwh": -0.2, "spot_eur": 53.08}, {"ts": "2026-08-23 10:00:00", "cost_eur": -14.55, "measured_mwh": 139.2, "reported_mwh": 138.9, "imbalance_mwh": 0.3, "spot_eur": 52.71}, {"ts": "2026-08-23 11:00:00", "cost_eur": 95.12, "measured_mwh": 129.7, "reported_mwh": 131.4, "imbalance_mwh": -1.7, "spot_eur": 52.09}, {"ts": "2026-08-23 12:00:00", "cost_eur": 8.86, "measured_mwh": 132.8, "reported_mwh": 132.9, "imbalance_mwh": -0.2, "spot_eur": 49.78}, {"ts": "2026-08-23 13:00:00", "cost_eur": -1.4, "measured_mwh": 133.9, "reported_mwh": 133.9, "imbalance_mwh": 0.0, "spot_eur": 53.79}, {"ts": "2026-08-23 14:00:00", "cost_eur": -16.8, "measured_mwh": 133.3, "reported_mwh": 132.9, "imbalance_mwh": 0.4, "spot_eur": 50.76}, {"ts": "2026-08-23 15:00:00", "cost_eur": -1.48, "measured_mwh": 133.0, "reported_mwh": 132.9, "imbalance_mwh": 0.1, "spot_eur": 52.43}, {"ts": "2026-08-23 16:00:00", "cost_eur": 3.44, "measured_mwh": 139.8, "reported_mwh": 139.9, "imbalance_mwh": -0.0, "spot_eur": 51.33}, {"ts": "2026-08-23 17:00:00", "cost_eur": 7.9, "measured_mwh": 138.8, "reported_mwh": 138.8, "imbalance_mwh": -0.1, "spot_eur": 56.03}, {"ts": "2026-08-23 18:00:00", "cost_eur": 25.09, "measured_mwh": 137.5, "reported_mwh": 137.9, "imbalance_mwh": -0.4, "spot_eur": 56.01}, {"ts": "2026-08-23 19:00:00", "cost_eur": 78.84, "measured_mwh": 137.1, "reported_mwh": 138.3, "imbalance_mwh": -1.2, "spot_eur": 56.88}, {"ts": "2026-08-23 20:00:00", "cost_eur": -4.21, "measured_mwh": 133.4, "reported_mwh": 133.3, "imbalance_mwh": 0.1, "spot_eur": 49.47}, {"ts": "2026-08-23 21:00:00", "cost_eur": -22.68, "measured_mwh": 134.2, "reported_mwh": 133.6, "imbalance_mwh": 0.6, "spot_eur": 45.01}, {"ts": "2026-08-23 22:00:00", "cost_eur": 27.18, "measured_mwh": 132.3, "reported_mwh": 132.9, "imbalance_mwh": -0.6, "spot_eur": 39.84}, {"ts": "2026-08-23 23:00:00", "cost_eur": -9.96, "measured_mwh": 132.9, "reported_mwh": 132.6, "imbalance_mwh": 0.4, "spot_eur": 34.21}, {"ts": "2026-08-24 00:00:00", "cost_eur": 12.39, "measured_mwh": 132.0, "reported_mwh": 132.3, "imbalance_mwh": -0.3, "spot_eur": 35.83}, {"ts": "2026-08-24 01:00:00", "cost_eur": 3.94, "measured_mwh": 134.1, "reported_mwh": 134.2, "imbalance_mwh": -0.1, "spot_eur": 30.74}, {"ts": "2026-08-24 02:00:00", "cost_eur": 12.97, "measured_mwh": 132.9, "reported_mwh": 133.2, "imbalance_mwh": -0.3, "spot_eur": 35.54}, {"ts": "2026-08-24 03:00:00", "cost_eur": -13.62, "measured_mwh": 133.7, "reported_mwh": 133.3, "imbalance_mwh": 0.4, "spot_eur": 35.21}, {"ts": "2026-08-24 04:00:00", "cost_eur": 10.76, "measured_mwh": 132.1, "reported_mwh": 132.3, "imbalance_mwh": -0.3, "spot_eur": 34.8}, {"ts": "2026-08-24 05:00:00", "cost_eur": -6.86, "measured_mwh": 134.1, "reported_mwh": 133.9, "imbalance_mwh": 0.3, "spot_eur": 44.24}, {"ts": "2026-08-24 06:00:00", "cost_eur": -13.28, "measured_mwh": 132.7, "reported_mwh": 132.4, "imbalance_mwh": 0.3, "spot_eur": 47.26}, {"ts": "2026-08-24 07:00:00", "cost_eur": -21.99, "measured_mwh": 139.2, "reported_mwh": 138.7, "imbalance_mwh": 0.5, "spot_eur": 51.98}, {"ts": "2026-08-24 08:00:00", "cost_eur": -19.32, "measured_mwh": 138.5, "reported_mwh": 138.2, "imbalance_mwh": 0.4, "spot_eur": 56.82}, {"ts": "2026-08-24 09:00:00", "cost_eur": 12.06, "measured_mwh": 137.1, "reported_mwh": 137.3, "imbalance_mwh": -0.2, "spot_eur": 53.4}, {"ts": "2026-08-24 10:00:00", "cost_eur": 20.27, "measured_mwh": 137.7, "reported_mwh": 138.1, "imbalance_mwh": -0.4, "spot_eur": 49.33}, {"ts": "2026-08-24 11:00:00", "cost_eur": -0.76, "measured_mwh": 133.4, "reported_mwh": 133.3, "imbalance_mwh": 0.1, "spot_eur": 50.9}, {"ts": "2026-08-24 12:00:00", "cost_eur": 16.52, "measured_mwh": 133.2, "reported_mwh": 133.5, "imbalance_mwh": -0.3, "spot_eur": 49.93}, {"ts": "2026-08-24 13:00:00", "cost_eur": -4.9, "measured_mwh": 133.2, "reported_mwh": 133.0, "imbalance_mwh": 0.2, "spot_eur": 49.94}, {"ts": "2026-08-24 14:00:00", "cost_eur": -10.78, "measured_mwh": 133.8, "reported_mwh": 133.5, "imbalance_mwh": 0.3, "spot_eur": 52.58}, {"ts": "2026-08-24 15:00:00", "cost_eur": -17.47, "measured_mwh": 135.5, "reported_mwh": 135.1, "imbalance_mwh": 0.4, "spot_eur": 52.47}, {"ts": "2026-08-24 16:00:00", "cost_eur": -39.99, "measured_mwh": 140.1, "reported_mwh": 139.3, "imbalance_mwh": 0.8, "spot_eur": 53.53}, {"ts": "2026-08-24 17:00:00", "cost_eur": 0.23, "measured_mwh": 140.4, "reported_mwh": 140.4, "imbalance_mwh": 0.0, "spot_eur": 55.29}, {"ts": "2026-08-24 18:00:00", "cost_eur": -23.55, "measured_mwh": 138.5, "reported_mwh": 138.0, "imbalance_mwh": 0.5, "spot_eur": 58.17}, {"ts": "2026-08-24 19:00:00", "cost_eur": -4.41, "measured_mwh": 140.8, "reported_mwh": 140.6, "imbalance_mwh": 0.1, "spot_eur": 52.52}, {"ts": "2026-08-24 20:00:00", "cost_eur": -0.94, "measured_mwh": 133.2, "reported_mwh": 133.1, "imbalance_mwh": 0.1, "spot_eur": 52.51}, {"ts": "2026-08-24 21:00:00", "cost_eur": 24.16, "measured_mwh": 131.5, "reported_mwh": 132.0, "imbalance_mwh": -0.5, "spot_eur": 44.74}, {"ts": "2026-08-24 22:00:00", "cost_eur": 24.23, "measured_mwh": 131.8, "reported_mwh": 132.3, "imbalance_mwh": -0.5, "spot_eur": 43.82}, {"ts": "2026-08-24 23:00:00", "cost_eur": 12.76, "measured_mwh": 133.4, "reported_mwh": 133.8, "imbalance_mwh": -0.3, "spot_eur": 34.11}, {"ts": "2026-08-25 00:00:00", "cost_eur": -12.31, "measured_mwh": 134.0, "reported_mwh": 133.6, "imbalance_mwh": 0.4, "spot_eur": 34.18}, {"ts": "2026-08-25 01:00:00", "cost_eur": -1.44, "measured_mwh": 131.1, "reported_mwh": 131.0, "imbalance_mwh": 0.1, "spot_eur": 32.08}, {"ts": "2026-08-25 02:00:00", "cost_eur": 10.29, "measured_mwh": 131.7, "reported_mwh": 131.9, "imbalance_mwh": -0.3, "spot_eur": 33.98}, {"ts": "2026-08-25 03:00:00", "cost_eur": 4.33, "measured_mwh": 133.5, "reported_mwh": 133.6, "imbalance_mwh": -0.1, "spot_eur": 32.34}, {"ts": "2026-08-25 04:00:00", "cost_eur": -0.22, "measured_mwh": 133.8, "reported_mwh": 133.8, "imbalance_mwh": 0.0, "spot_eur": 36.06}, {"ts": "2026-08-25 05:00:00", "cost_eur": 9.98, "measured_mwh": 134.4, "reported_mwh": 134.5, "imbalance_mwh": -0.2, "spot_eur": 44.76}, {"ts": "2026-08-25 06:00:00", "cost_eur": 1367.78, "measured_mwh": 106.9, "reported_mwh": 133.6, "imbalance_mwh": -26.6, "spot_eur": 46.52}, {"ts": "2026-08-25 07:00:00", "cost_eur": 1739.9, "measured_mwh": 111.6, "reported_mwh": 141.7, "imbalance_mwh": -30.1, "spot_eur": 52.41}, {"ts": "2026-08-25 08:00:00", "cost_eur": 1782.99, "measured_mwh": 108.8, "reported_mwh": 138.7, "imbalance_mwh": -30.0, "spot_eur": 54.12}, {"ts": "2026-08-25 09:00:00", "cost_eur": 1722.46, "measured_mwh": 109.0, "reported_mwh": 139.7, "imbalance_mwh": -30.7, "spot_eur": 51.01}, {"ts": "2026-08-25 10:00:00", "cost_eur": 1645.07, "measured_mwh": 111.1, "reported_mwh": 140.3, "imbalance_mwh": -29.2, "spot_eur": 51.01}, {"ts": "2026-08-25 11:00:00", "cost_eur": 1568.11, "measured_mwh": 104.3, "reported_mwh": 132.2, "imbalance_mwh": -27.9, "spot_eur": 51.14}, {"ts": "2026-08-25 12:00:00", "cost_eur": 1526.19, "measured_mwh": 105.0, "reported_mwh": 132.9, "imbalance_mwh": -27.8, "spot_eur": 49.89}, {"ts": "2026-08-25 13:00:00", "cost_eur": 1607.14, "measured_mwh": 104.3, "reported_mwh": 132.4, "imbalance_mwh": -28.1, "spot_eur": 52.05}, {"ts": "2026-08-25 14:00:00", "cost_eur": 1544.86, "measured_mwh": 105.7, "reported_mwh": 133.2, "imbalance_mwh": -27.6, "spot_eur": 50.9}, {"ts": "2026-08-25 15:00:00", "cost_eur": 1652.77, "measured_mwh": 103.0, "reported_mwh": 131.3, "imbalance_mwh": -28.4, "spot_eur": 52.98}, {"ts": "2026-08-25 16:00:00", "cost_eur": 1837.45, "measured_mwh": 109.3, "reported_mwh": 140.1, "imbalance_mwh": -30.8, "spot_eur": 54.21}, {"ts": "2026-08-25 17:00:00", "cost_eur": 1801.5, "measured_mwh": 107.8, "reported_mwh": 137.4, "imbalance_mwh": -29.6, "spot_eur": 55.31}, {"ts": "2026-08-25 18:00:00", "cost_eur": 41.23, "measured_mwh": 139.7, "reported_mwh": 140.3, "imbalance_mwh": -0.7, "spot_eur": 55.94}, {"ts": "2026-08-25 19:00:00", "cost_eur": -20.45, "measured_mwh": 139.1, "reported_mwh": 138.7, "imbalance_mwh": 0.4, "spot_eur": 55.43}, {"ts": "2026-08-25 20:00:00", "cost_eur": -5.3, "measured_mwh": 134.0, "reported_mwh": 133.9, "imbalance_mwh": 0.1, "spot_eur": 51.52}, {"ts": "2026-08-25 21:00:00", "cost_eur": -1.76, "measured_mwh": 134.6, "reported_mwh": 134.5, "imbalance_mwh": 0.1, "spot_eur": 45.14}, {"ts": "2026-08-25 22:00:00", "cost_eur": 31.43, "measured_mwh": 132.0, "reported_mwh": 132.8, "imbalance_mwh": -0.7, "spot_eur": 39.68}, {"ts": "2026-08-25 23:00:00", "cost_eur": 11.98, "measured_mwh": 132.0, "reported_mwh": 132.2, "imbalance_mwh": -0.2, "spot_eur": 37.3}, {"ts": "2026-08-26 00:00:00", "cost_eur": 5.99, "measured_mwh": 134.0, "reported_mwh": 134.1, "imbalance_mwh": -0.1, "spot_eur": 33.82}, {"ts": "2026-08-26 01:00:00", "cost_eur": 5.98, "measured_mwh": 132.8, "reported_mwh": 132.9, "imbalance_mwh": -0.1, "spot_eur": 33.61}, {"ts": "2026-08-26 02:00:00", "cost_eur": 0.94, "measured_mwh": 132.8, "reported_mwh": 132.8, "imbalance_mwh": 0.0, "spot_eur": 31.37}, {"ts": "2026-08-26 03:00:00", "cost_eur": -7.2, "measured_mwh": 131.7, "reported_mwh": 131.5, "imbalance_mwh": 0.2, "spot_eur": 35.69}, {"ts": "2026-08-26 04:00:00", "cost_eur": 14.15, "measured_mwh": 132.1, "reported_mwh": 132.5, "imbalance_mwh": -0.3, "spot_eur": 36.19}, {"ts": "2026-08-26 05:00:00", "cost_eur": 13.04, "measured_mwh": 133.0, "reported_mwh": 133.3, "imbalance_mwh": -0.3, "spot_eur": 42.75}, {"ts": "2026-08-26 06:00:00", "cost_eur": 4.1, "measured_mwh": 134.4, "reported_mwh": 134.5, "imbalance_mwh": -0.0, "spot_eur": 50.59}, {"ts": "2026-08-26 07:00:00", "cost_eur": 9.52, "measured_mwh": 139.0, "reported_mwh": 139.2, "imbalance_mwh": -0.1, "spot_eur": 51.99}, {"ts": "2026-08-26 08:00:00", "cost_eur": 4.64, "measured_mwh": 138.5, "reported_mwh": 138.6, "imbalance_mwh": -0.0, "spot_eur": 53.92}, {"ts": "2026-08-26 09:00:00", "cost_eur": -31.36, "measured_mwh": 139.1, "reported_mwh": 138.4, "imbalance_mwh": 0.6, "spot_eur": 56.19}, {"ts": "2026-08-26 10:00:00", "cost_eur": 16.37, "measured_mwh": 137.7, "reported_mwh": 137.9, "imbalance_mwh": -0.3, "spot_eur": 50.66}, {"ts": "2026-08-26 11:00:00", "cost_eur": 24.34, "measured_mwh": 131.2, "reported_mwh": 131.6, "imbalance_mwh": -0.4, "spot_eur": 51.44}, {"ts": "2026-08-26 12:00:00", "cost_eur": 0.46, "measured_mwh": 133.9, "reported_mwh": 133.9, "imbalance_mwh": 0.0, "spot_eur": 51.63}, {"ts": "2026-08-26 13:00:00", "cost_eur": 12.22, "measured_mwh": 132.8, "reported_mwh": 133.0, "imbalance_mwh": -0.2, "spot_eur": 50.7}, {"ts": "2026-08-26 14:00:00", "cost_eur": 3.08, "measured_mwh": 131.1, "reported_mwh": 131.1, "imbalance_mwh": -0.1, "spot_eur": 50.62}, {"ts": "2026-08-26 15:00:00", "cost_eur": -4.56, "measured_mwh": 133.5, "reported_mwh": 133.3, "imbalance_mwh": 0.1, "spot_eur": 51.85}, {"ts": "2026-08-26 16:00:00", "cost_eur": 0.05, "measured_mwh": 137.3, "reported_mwh": 137.2, "imbalance_mwh": 0.1, "spot_eur": 55.04}, {"ts": "2026-08-26 17:00:00", "cost_eur": 29.4, "measured_mwh": 139.1, "reported_mwh": 139.6, "imbalance_mwh": -0.5, "spot_eur": 55.69}, {"ts": "2026-08-26 18:00:00", "cost_eur": -2.62, "measured_mwh": 138.8, "reported_mwh": 138.7, "imbalance_mwh": 0.1, "spot_eur": 58.2}, {"ts": "2026-08-26 19:00:00", "cost_eur": 38.64, "measured_mwh": 138.1, "reported_mwh": 138.7, "imbalance_mwh": -0.6, "spot_eur": 54.5}, {"ts": "2026-08-26 20:00:00", "cost_eur": -19.65, "measured_mwh": 134.5, "reported_mwh": 134.1, "imbalance_mwh": 0.4, "spot_eur": 52.26}, {"ts": "2026-08-26 21:00:00", "cost_eur": 3.7, "measured_mwh": 133.4, "reported_mwh": 133.4, "imbalance_mwh": -0.0, "spot_eur": 44.06}, {"ts": "2026-08-26 22:00:00", "cost_eur": 9.39, "measured_mwh": 131.8, "reported_mwh": 132.0, "imbalance_mwh": -0.2, "spot_eur": 40.66}, {"ts": "2026-08-26 23:00:00", "cost_eur": -8.86, "measured_mwh": 134.0, "reported_mwh": 133.7, "imbalance_mwh": 0.3, "spot_eur": 34.57}, {"ts": "2026-08-27 00:00:00", "cost_eur": -4.06, "measured_mwh": 133.4, "reported_mwh": 133.2, "imbalance_mwh": 0.1, "spot_eur": 38.56}, {"ts": "2026-08-27 01:00:00", "cost_eur": -4.45, "measured_mwh": 132.9, "reported_mwh": 132.8, "imbalance_mwh": 0.2, "spot_eur": 31.8}, {"ts": "2026-08-27 02:00:00", "cost_eur": -7.13, "measured_mwh": 134.2, "reported_mwh": 134.0, "imbalance_mwh": 0.3, "spot_eur": 30.87}, {"ts": "2026-08-27 03:00:00", "cost_eur": -7.8, "measured_mwh": 133.3, "reported_mwh": 133.0, "imbalance_mwh": 0.3, "spot_eur": 34.49}, {"ts": "2026-08-27 04:00:00", "cost_eur": 6.37, "measured_mwh": 132.7, "reported_mwh": 132.8, "imbalance_mwh": -0.2, "spot_eur": 36.86}, {"ts": "2026-08-27 05:00:00", "cost_eur": 11.78, "measured_mwh": 133.1, "reported_mwh": 133.3, "imbalance_mwh": -0.2, "spot_eur": 42.67}, {"ts": "2026-08-27 06:00:00", "cost_eur": -1.1, "measured_mwh": 133.2, "reported_mwh": 133.2, "imbalance_mwh": 0.0, "spot_eur": 47.72}, {"ts": "2026-08-27 07:00:00", "cost_eur": 13.18, "measured_mwh": 138.2, "reported_mwh": 138.4, "imbalance_mwh": -0.2, "spot_eur": 54.24}, {"ts": "2026-08-27 08:00:00", "cost_eur": 18.36, "measured_mwh": 138.7, "reported_mwh": 139.0, "imbalance_mwh": -0.3, "spot_eur": 53.37}, {"ts": "2026-08-27 09:00:00", "cost_eur": 19.66, "measured_mwh": 137.6, "reported_mwh": 137.9, "imbalance_mwh": -0.3, "spot_eur": 54.47}, {"ts": "2026-08-27 10:00:00", "cost_eur": -35.61, "measured_mwh": 139.3, "reported_mwh": 138.6, "imbalance_mwh": 0.7, "spot_eur": 55.73}, {"ts": "2026-08-27 11:00:00", "cost_eur": 11.78, "measured_mwh": 134.2, "reported_mwh": 134.4, "imbalance_mwh": -0.2, "spot_eur": 49.1}, {"ts": "2026-08-27 12:00:00", "cost_eur": -11.45, "measured_mwh": 132.7, "reported_mwh": 132.4, "imbalance_mwh": 0.3, "spot_eur": 48.31}, {"ts": "2026-08-27 13:00:00", "cost_eur": 1.85, "measured_mwh": 133.3, "reported_mwh": 133.3, "imbalance_mwh": -0.0, "spot_eur": 51.41}, {"ts": "2026-08-27 14:00:00", "cost_eur": 17.55, "measured_mwh": 133.5, "reported_mwh": 133.8, "imbalance_mwh": -0.3, "spot_eur": 51.46}, {"ts": "2026-08-27 15:00:00", "cost_eur": 35.5, "measured_mwh": 129.9, "reported_mwh": 130.5, "imbalance_mwh": -0.6, "spot_eur": 53.71}, {"ts": "2026-08-27 16:00:00", "cost_eur": -34.76, "measured_mwh": 139.7, "reported_mwh": 139.0, "imbalance_mwh": 0.7, "spot_eur": 55.18}, {"ts": "2026-08-27 17:00:00", "cost_eur": -25.14, "measured_mwh": 138.6, "reported_mwh": 138.1, "imbalance_mwh": 0.5, "spot_eur": 54.77}, {"ts": "2026-08-27 18:00:00", "cost_eur": 6.89, "measured_mwh": 139.7, "reported_mwh": 139.8, "imbalance_mwh": -0.1, "spot_eur": 59.39}, {"ts": "2026-08-27 19:00:00", "cost_eur": 25.72, "measured_mwh": 138.2, "reported_mwh": 138.6, "imbalance_mwh": -0.4, "spot_eur": 55.65}, {"ts": "2026-08-27 20:00:00", "cost_eur": -16.21, "measured_mwh": 133.3, "reported_mwh": 132.9, "imbalance_mwh": 0.4, "spot_eur": 52.62}, {"ts": "2026-08-27 21:00:00", "cost_eur": -18.26, "measured_mwh": 133.4, "reported_mwh": 132.9, "imbalance_mwh": 0.5, "spot_eur": 46.71}, {"ts": "2026-08-27 22:00:00", "cost_eur": 13.36, "measured_mwh": 133.2, "reported_mwh": 133.5, "imbalance_mwh": -0.3, "spot_eur": 39.78}, {"ts": "2026-08-27 23:00:00", "cost_eur": 9.13, "measured_mwh": 131.8, "reported_mwh": 132.0, "imbalance_mwh": -0.2, "spot_eur": 38.39}, {"ts": "2026-08-28 00:00:00", "cost_eur": 4.33, "measured_mwh": 134.3, "reported_mwh": 134.4, "imbalance_mwh": -0.1, "spot_eur": 34.91}, {"ts": "2026-08-28 01:00:00", "cost_eur": 9.54, "measured_mwh": 132.1, "reported_mwh": 132.3, "imbalance_mwh": -0.3, "spot_eur": 32.53}, {"ts": "2026-08-28 02:00:00", "cost_eur": 9.45, "measured_mwh": 132.8, "reported_mwh": 133.0, "imbalance_mwh": -0.2, "spot_eur": 32.49}, {"ts": "2026-08-28 03:00:00", "cost_eur": -15.72, "measured_mwh": 132.6, "reported_mwh": 132.1, "imbalance_mwh": 0.5, "spot_eur": 34.25}, {"ts": "2026-08-28 04:00:00", "cost_eur": -8.71, "measured_mwh": 134.8, "reported_mwh": 134.5, "imbalance_mwh": 0.3, "spot_eur": 34.15}, {"ts": "2026-08-28 05:00:00", "cost_eur": 37.53, "measured_mwh": 131.1, "reported_mwh": 131.9, "imbalance_mwh": -0.8, "spot_eur": 42.12}, {"ts": "2026-08-28 06:00:00", "cost_eur": 17.45, "measured_mwh": 131.5, "reported_mwh": 131.8, "imbalance_mwh": -0.3, "spot_eur": 46.06}, {"ts": "2026-08-28 07:00:00", "cost_eur": 12.29, "measured_mwh": 139.1, "reported_mwh": 139.3, "imbalance_mwh": -0.2, "spot_eur": 52.31}, {"ts": "2026-08-28 08:00:00", "cost_eur": 21.62, "measured_mwh": 138.3, "reported_mwh": 138.7, "imbalance_mwh": -0.4, "spot_eur": 52.62}, {"ts": "2026-08-28 09:00:00", "cost_eur": 7.52, "measured_mwh": 139.7, "reported_mwh": 139.8, "imbalance_mwh": -0.1, "spot_eur": 52.6}, {"ts": "2026-08-28 10:00:00", "cost_eur": 23.98, "measured_mwh": 138.2, "reported_mwh": 138.6, "imbalance_mwh": -0.4, "spot_eur": 53.05}, {"ts": "2026-08-28 11:00:00", "cost_eur": -26.34, "measured_mwh": 135.0, "reported_mwh": 134.4, "imbalance_mwh": 0.6, "spot_eur": 52.27}, {"ts": "2026-08-28 12:00:00", "cost_eur": -13.58, "measured_mwh": 132.2, "reported_mwh": 131.9, "imbalance_mwh": 0.3, "spot_eur": 50.28}, {"ts": "2026-08-28 13:00:00", "cost_eur": -6.78, "measured_mwh": 131.0, "reported_mwh": 130.9, "imbalance_mwh": 0.2, "spot_eur": 50.24}, {"ts": "2026-08-28 14:00:00", "cost_eur": -17.44, "measured_mwh": 133.8, "reported_mwh": 133.4, "imbalance_mwh": 0.4, "spot_eur": 50.55}, {"ts": "2026-08-28 15:00:00", "cost_eur": -7.41, "measured_mwh": 133.2, "reported_mwh": 133.0, "imbalance_mwh": 0.2, "spot_eur": 55.78}, {"ts": "2026-08-28 16:00:00", "cost_eur": -3.05, "measured_mwh": 139.6, "reported_mwh": 139.5, "imbalance_mwh": 0.1, "spot_eur": 53.44}, {"ts": "2026-08-28 17:00:00", "cost_eur": -16.01, "measured_mwh": 140.0, "reported_mwh": 139.6, "imbalance_mwh": 0.3, "spot_eur": 53.37}, {"ts": "2026-08-28 18:00:00", "cost_eur": 2.0, "measured_mwh": 138.1, "reported_mwh": 138.1, "imbalance_mwh": 0.0, "spot_eur": 58.85}, {"ts": "2026-08-28 19:00:00", "cost_eur": 39.9, "measured_mwh": 137.8, "reported_mwh": 138.4, "imbalance_mwh": -0.6, "spot_eur": 56.68}, {"ts": "2026-08-28 20:00:00", "cost_eur": 9.54, "measured_mwh": 133.8, "reported_mwh": 134.0, "imbalance_mwh": -0.2, "spot_eur": 49.94}, {"ts": "2026-08-28 21:00:00", "cost_eur": -22.01, "measured_mwh": 133.7, "reported_mwh": 133.2, "imbalance_mwh": 0.5, "spot_eur": 48.93}, {"ts": "2026-08-28 22:00:00", "cost_eur": 14.19, "measured_mwh": 132.8, "reported_mwh": 133.0, "imbalance_mwh": -0.3, "spot_eur": 41.49}, {"ts": "2026-08-28 23:00:00", "cost_eur": 21.89, "measured_mwh": 131.7, "reported_mwh": 132.2, "imbalance_mwh": -0.5, "spot_eur": 37.55}, {"ts": "2026-08-29 00:00:00", "cost_eur": 7.76, "measured_mwh": 133.2, "reported_mwh": 133.4, "imbalance_mwh": -0.2, "spot_eur": 34.94}, {"ts": "2026-08-29 01:00:00", "cost_eur": -4.44, "measured_mwh": 132.8, "reported_mwh": 132.7, "imbalance_mwh": 0.2, "spot_eur": 32.91}, {"ts": "2026-08-29 02:00:00", "cost_eur": -7.13, "measured_mwh": 132.3, "reported_mwh": 132.0, "imbalance_mwh": 0.3, "spot_eur": 30.45}, {"ts": "2026-08-29 03:00:00", "cost_eur": -8.84, "measured_mwh": 132.7, "reported_mwh": 132.4, "imbalance_mwh": 0.3, "spot_eur": 35.05}, {"ts": "2026-08-29 04:00:00", "cost_eur": -2.97, "measured_mwh": 132.8, "reported_mwh": 132.7, "imbalance_mwh": 0.2, "spot_eur": 36.69}, {"ts": "2026-08-29 05:00:00", "cost_eur": -9.37, "measured_mwh": 132.6, "reported_mwh": 132.4, "imbalance_mwh": 0.3, "spot_eur": 40.4}, {"ts": "2026-08-29 06:00:00", "cost_eur": -18.62, "measured_mwh": 132.8, "reported_mwh": 132.4, "imbalance_mwh": 0.4, "spot_eur": 48.86}, {"ts": "2026-08-29 07:00:00", "cost_eur": 3.85, "measured_mwh": 137.7, "reported_mwh": 137.7, "imbalance_mwh": -0.0, "spot_eur": 54.1}, {"ts": "2026-08-29 08:00:00", "cost_eur": 18.92, "measured_mwh": 139.0, "reported_mwh": 139.3, "imbalance_mwh": -0.3, "spot_eur": 53.77}, {"ts": "2026-08-29 09:00:00", "cost_eur": -27.28, "measured_mwh": 139.0, "reported_mwh": 138.4, "imbalance_mwh": 0.6, "spot_eur": 52.26}, {"ts": "2026-08-29 10:00:00", "cost_eur": 6.58, "measured_mwh": 138.1, "reported_mwh": 138.2, "imbalance_mwh": -0.1, "spot_eur": 53.46}, {"ts": "2026-08-29 11:00:00", "cost_eur": 15.26, "measured_mwh": 133.4, "reported_mwh": 133.6, "imbalance_mwh": -0.2, "spot_eur": 52.09}, {"ts": "2026-08-29 12:00:00", "cost_eur": -31.89, "measured_mwh": 132.8, "reported_mwh": 132.1, "imbalance_mwh": 0.7, "spot_eur": 49.9}, {"ts": "2026-08-29 13:00:00", "cost_eur": -9.77, "measured_mwh": 133.2, "reported_mwh": 133.0, "imbalance_mwh": 0.2, "spot_eur": 53.41}, {"ts": "2026-08-29 14:00:00", "cost_eur": 18.25, "measured_mwh": 132.8, "reported_mwh": 133.1, "imbalance_mwh": -0.3, "spot_eur": 53.52}, {"ts": "2026-08-29 15:00:00", "cost_eur": 17.34, "measured_mwh": 131.2, "reported_mwh": 131.5, "imbalance_mwh": -0.3, "spot_eur": 54.39}, {"ts": "2026-08-29 16:00:00", "cost_eur": -17.01, "measured_mwh": 140.6, "reported_mwh": 140.3, "imbalance_mwh": 0.4, "spot_eur": 54.54}, {"ts": "2026-08-29 17:00:00", "cost_eur": -7.09, "measured_mwh": 138.4, "reported_mwh": 138.2, "imbalance_mwh": 0.2, "spot_eur": 56.21}, {"ts": "2026-08-29 18:00:00", "cost_eur": 36.17, "measured_mwh": 139.2, "reported_mwh": 139.7, "imbalance_mwh": -0.6, "spot_eur": 58.73}, {"ts": "2026-08-29 19:00:00", "cost_eur": -19.16, "measured_mwh": 139.9, "reported_mwh": 139.5, "imbalance_mwh": 0.4, "spot_eur": 55.69}, {"ts": "2026-08-29 20:00:00", "cost_eur": 8.77, "measured_mwh": 132.2, "reported_mwh": 132.4, "imbalance_mwh": -0.2, "spot_eur": 48.2}, {"ts": "2026-08-29 21:00:00", "cost_eur": -6.94, "measured_mwh": 134.1, "reported_mwh": 133.9, "imbalance_mwh": 0.2, "spot_eur": 46.32}, {"ts": "2026-08-29 22:00:00", "cost_eur": 15.46, "measured_mwh": 133.7, "reported_mwh": 134.1, "imbalance_mwh": -0.3, "spot_eur": 41.33}, {"ts": "2026-08-29 23:00:00", "cost_eur": 19.99, "measured_mwh": 130.8, "reported_mwh": 131.2, "imbalance_mwh": -0.5, "spot_eur": 38.21}, {"ts": "2026-08-30 00:00:00", "cost_eur": -9.48, "measured_mwh": 132.4, "reported_mwh": 132.0, "imbalance_mwh": 0.4, "spot_eur": 33.52}, {"ts": "2026-08-30 01:00:00", "cost_eur": 14.26, "measured_mwh": 132.6, "reported_mwh": 132.9, "imbalance_mwh": -0.4, "spot_eur": 32.92}, {"ts": "2026-08-30 02:00:00", "cost_eur": -17.37, "measured_mwh": 133.8, "reported_mwh": 133.2, "imbalance_mwh": 0.6, "spot_eur": 32.71}, {"ts": "2026-08-30 03:00:00", "cost_eur": -11.6, "measured_mwh": 134.9, "reported_mwh": 134.5, "imbalance_mwh": 0.4, "spot_eur": 35.82}, {"ts": "2026-08-30 04:00:00", "cost_eur": 4.78, "measured_mwh": 133.3, "reported_mwh": 133.4, "imbalance_mwh": -0.1, "spot_eur": 38.25}, {"ts": "2026-08-30 05:00:00", "cost_eur": 13.11, "measured_mwh": 133.2, "reported_mwh": 133.5, "imbalance_mwh": -0.3, "spot_eur": 38.53}, {"ts": "2026-08-30 06:00:00", "cost_eur": 11.28, "measured_mwh": 132.7, "reported_mwh": 132.9, "imbalance_mwh": -0.2, "spot_eur": 51.03}, {"ts": "2026-08-30 07:00:00", "cost_eur": 31.35, "measured_mwh": 139.0, "reported_mwh": 139.5, "imbalance_mwh": -0.5, "spot_eur": 54.44}, {"ts": "2026-08-30 08:00:00", "cost_eur": -11.27, "measured_mwh": 139.2, "reported_mwh": 138.9, "imbalance_mwh": 0.2, "spot_eur": 55.22}, {"ts": "2026-08-30 09:00:00", "cost_eur": -2.11, "measured_mwh": 138.4, "reported_mwh": 138.4, "imbalance_mwh": 0.1, "spot_eur": 55.58}, {"ts": "2026-08-30 10:00:00", "cost_eur": 39.47, "measured_mwh": 139.0, "reported_mwh": 139.7, "imbalance_mwh": -0.7, "spot_eur": 53.57}, {"ts": "2026-08-30 11:00:00", "cost_eur": -11.56, "measured_mwh": 132.6, "reported_mwh": 132.4, "imbalance_mwh": 0.3, "spot_eur": 50.66}, {"ts": "2026-08-30 12:00:00", "cost_eur": -12.43, "measured_mwh": 132.9, "reported_mwh": 132.5, "imbalance_mwh": 0.3, "spot_eur": 51.32}, {"ts": "2026-08-30 13:00:00", "cost_eur": 16.43, "measured_mwh": 132.8, "reported_mwh": 133.1, "imbalance_mwh": -0.3, "spot_eur": 51.84}, {"ts": "2026-08-30 14:00:00", "cost_eur": -3.17, "measured_mwh": 133.3, "reported_mwh": 133.2, "imbalance_mwh": 0.1, "spot_eur": 51.1}, {"ts": "2026-08-30 15:00:00", "cost_eur": 4.27, "measured_mwh": 133.0, "reported_mwh": 133.0, "imbalance_mwh": -0.0, "spot_eur": 55.52}, {"ts": "2026-08-30 16:00:00", "cost_eur": 4.79, "measured_mwh": 139.5, "reported_mwh": 139.5, "imbalance_mwh": -0.1, "spot_eur": 55.0}, {"ts": "2026-08-30 17:00:00", "cost_eur": 32.06, "measured_mwh": 138.0, "reported_mwh": 138.5, "imbalance_mwh": -0.5, "spot_eur": 57.13}, {"ts": "2026-08-30 18:00:00", "cost_eur": -7.84, "measured_mwh": 138.1, "reported_mwh": 138.0, "imbalance_mwh": 0.2, "spot_eur": 58.02}, {"ts": "2026-08-30 19:00:00", "cost_eur": 7.15, "measured_mwh": 138.1, "reported_mwh": 138.2, "imbalance_mwh": -0.1, "spot_eur": 55.48}, {"ts": "2026-08-30 20:00:00", "cost_eur": 6.27, "measured_mwh": 133.4, "reported_mwh": 133.5, "imbalance_mwh": -0.1, "spot_eur": 51.83}, {"ts": "2026-08-30 21:00:00", "cost_eur": 14.16, "measured_mwh": 132.5, "reported_mwh": 132.8, "imbalance_mwh": -0.3, "spot_eur": 45.1}, {"ts": "2026-08-30 22:00:00", "cost_eur": -0.89, "measured_mwh": 133.8, "reported_mwh": 133.7, "imbalance_mwh": 0.1, "spot_eur": 40.36}, {"ts": "2026-08-30 23:00:00", "cost_eur": -5.94, "measured_mwh": 132.7, "reported_mwh": 132.5, "imbalance_mwh": 0.2, "spot_eur": 36.64}];
+        const RAW_MASTER_PLANTS = [{"PlantId": "SKA024", "Name": "Kvilldal", "Watercourse": "Ulla-F\u00f8rre", "County": "Rogaland", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 2, "MW": 1240.0, "Yearly_GWh": 3028, "Adjusted_GWh": 60.56}, {"PlantId": "SKA044", "Name": "Tonstad", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 15, "MW": 960.0, "Yearly_GWh": 3800, "Adjusted_GWh": 570.0}, {"PlantId": "SKA033", "Name": "Saurdal pumped storage power plant", "Watercourse": "Ulla-F\u00f8rre", "County": "Rogaland", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Pumpekraft", "Share_percent": 2, "MW": 640.0, "Yearly_GWh": 952, "Adjusted_GWh": 19.04}, {"PlantId": "SKA004", "Name": "Brokke", "Watercourse": "Otravassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 31, "MW": 330.0, "Yearly_GWh": 1563, "Adjusted_GWh": 484.53}, {"PlantId": "SKA027", "Name": "Mauranger", "Watercourse": "Folgefonna", "County": "Vestland", "PriceArea": "NO5", "RegionName": "Vestland", "Type": "Magasin", "Share_percent": 15, "MW": 250.0, "Yearly_GWh": 1150, "Adjusted_GWh": 172.5}, {"PlantId": "SKA006", "Name": "Duge pumped storage power plant", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Pumpekraft", "Share_percent": 15, "MW": 200.0, "Yearly_GWh": 248, "Adjusted_GWh": 37.2}, {"PlantId": "SKA037", "Name": "Solhom", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 15, "MW": 200.0, "Yearly_GWh": 695, "Adjusted_GWh": 104.25}, {"PlantId": "SKA019", "Name": "Hylen", "Watercourse": "Ulla-F\u00f8rre", "County": "Rogaland", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 2, "MW": 160.0, "Yearly_GWh": 538, "Adjusted_GWh": 10.76}, {"PlantId": "SKA051", "Name": "\u00c5na-Sira", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 15, "MW": 150.0, "Yearly_GWh": 602, "Adjusted_GWh": 90.3}, {"PlantId": "SKA015", "Name": "Hjartd\u00f8la", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 120.0, "Yearly_GWh": 500, "Adjusted_GWh": 500.0}, {"PlantId": "SKA042", "Name": "Tj\u00f8rhom", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 15, "MW": 120.0, "Yearly_GWh": 518, "Adjusted_GWh": 77.7}, {"PlantId": "SKA008", "Name": "Finnd\u00f8la", "Watercourse": "Arendalsvassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 50, "MW": 108.0, "Yearly_GWh": 280, "Adjusted_GWh": 140.0}, {"PlantId": "SKA039", "Name": "Sundsbarm", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 92, "MW": 103.0, "Yearly_GWh": 430, "Adjusted_GWh": 395.6}, {"PlantId": "SKA036", "Name": "Skollenborg", "Watercourse": "Numedalsvassdraget", "County": "Buskerud", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 31, "MW": 97.0, "Yearly_GWh": 395, "Adjusted_GWh": 122.45}, {"PlantId": "SKA050", "Name": "\u00c5bj\u00f8ra", "Watercourse": "Begnavassdraget", "County": "Innlandet", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 95.0, "Yearly_GWh": 550, "Adjusted_GWh": 550.0}, {"PlantId": "SKA040", "Name": "Svelgfoss", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 29, "MW": 92.0, "Yearly_GWh": 540, "Adjusted_GWh": 156.6}, {"PlantId": "SKA046", "Name": "Uvdal 1", "Watercourse": "Numedalsvassdraget", "County": "Buskerud", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 90, "MW": 90.0, "Yearly_GWh": 320, "Adjusted_GWh": 288.0}, {"PlantId": "SKA025", "Name": "Kvinen", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 15, "MW": 80.0, "Yearly_GWh": 215, "Adjusted_GWh": 32.25}, {"PlantId": "SKA001", "Name": "Bagn", "Watercourse": "Begnavassdraget", "County": "Innlandet", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 80, "MW": 75.5, "Yearly_GWh": 350, "Adjusted_GWh": 280.0}, {"PlantId": "SKA014", "Name": "Hekni", "Watercourse": "Otravassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 33, "MW": 56.0, "Yearly_GWh": 239, "Adjusted_GWh": 78.87}, {"PlantId": "SKA009", "Name": "Fjone", "Watercourse": "Arendalsvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 50.0, "Yearly_GWh": 130, "Adjusted_GWh": 130.0}, {"PlantId": "SKA031", "Name": "Roskrepp", "Watercourse": "Sira-Kvina", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 15, "MW": 50.0, "Yearly_GWh": 105, "Adjusted_GWh": 15.75}, {"PlantId": "SKA047", "Name": "Uvdal 2", "Watercourse": "Numedalsvassdraget", "County": "Buskerud", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 90, "MW": 40.0, "Yearly_GWh": 190, "Adjusted_GWh": 171.0}, {"PlantId": "SKA021", "Name": "Jukla", "Watercourse": "Folgefonna", "County": "Vestland", "PriceArea": "NO5", "RegionName": "Vestland", "Type": "Magasin", "Share_percent": 15, "MW": 35.0, "Yearly_GWh": 54, "Adjusted_GWh": 8.1}, {"PlantId": "SKA010", "Name": "Grunn\u00e5i", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 55, "MW": 25.32, "Yearly_GWh": 66, "Adjusted_GWh": 36.3}, {"PlantId": "SKA034", "Name": "Skarg", "Watercourse": "Otravassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 31, "MW": 24.0, "Yearly_GWh": 69, "Adjusted_GWh": 21.39}, {"PlantId": "SKA052", "Name": "\u00c5rlifoss", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 22.2, "Yearly_GWh": 131, "Adjusted_GWh": 131.0}, {"PlantId": "SKA013", "Name": "Haukrei", "Watercourse": "Arendalsvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 16.0, "Yearly_GWh": 48, "Adjusted_GWh": 48.0}, {"PlantId": "SKA049", "Name": "Vrenga", "Watercourse": "Numedalsvassdraget", "County": "Buskerud", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 13.0, "Yearly_GWh": 85, "Adjusted_GWh": 85.0}, {"PlantId": "SKA045", "Name": "Tveitereidfos", "Watercourse": "Krager\u00f8vassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 9.6, "Yearly_GWh": 13, "Adjusted_GWh": 13.0}, {"PlantId": "SKA017", "Name": "Hogstad", "Watercourse": "Siljanvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 9.6, "Yearly_GWh": 40, "Adjusted_GWh": 40.0}, {"PlantId": "SKA018", "Name": "Holen", "Watercourse": "Otravassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Magasin", "Share_percent": 31, "MW": 8.2, "Yearly_GWh": 888, "Adjusted_GWh": 275.28}, {"PlantId": "SKA005", "Name": "Dalsfos", "Watercourse": "Krager\u00f8vassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 7.6, "Yearly_GWh": 31, "Adjusted_GWh": 31.0}, {"PlantId": "SKA028", "Name": "Mydalen", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 7.0, "Yearly_GWh": 30, "Adjusted_GWh": 30.0}, {"PlantId": "SKA023", "Name": "Kiste", "Watercourse": "Siljanvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 5.87, "Yearly_GWh": 22, "Adjusted_GWh": 22.0}, {"PlantId": "SKA048", "Name": "Vafos", "Watercourse": "Krager\u00f8vassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 4.89, "Yearly_GWh": 23, "Adjusted_GWh": 23.0}, {"PlantId": "SKA043", "Name": "Toklev", "Watercourse": "Siljanvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 4.8, "Yearly_GWh": 20, "Adjusted_GWh": 20.0}, {"PlantId": "SKA002", "Name": "Bjordalen", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 2.9, "Yearly_GWh": 10, "Adjusted_GWh": 10.0}, {"PlantId": "SKA026", "Name": "Langfos", "Watercourse": "Krager\u00f8vassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 2.4, "Yearly_GWh": 12, "Adjusted_GWh": 12.0}, {"PlantId": "SKA007", "Name": "Eidet", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 2.3, "Yearly_GWh": 17, "Adjusted_GWh": 17.0}, {"PlantId": "SKA020", "Name": "H\u00f8lseter", "Watercourse": "Numedalsvassdraget", "County": "Buskerud", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 2.0, "Yearly_GWh": 10, "Adjusted_GWh": 10.0}, {"PlantId": "SKA029", "Name": "Nape", "Watercourse": "Arendalsvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 49, "MW": 1.925, "Yearly_GWh": 8, "Adjusted_GWh": 3.92}, {"PlantId": "SKA022", "Name": "Kammerfoss", "Watercourse": "Krager\u00f8vassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 1.9, "Yearly_GWh": 9, "Adjusted_GWh": 9.0}, {"PlantId": "SKA041", "Name": "Tisleifjord", "Watercourse": "Begnavassdraget", "County": "Innlandet", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 1.65, "Yearly_GWh": 7, "Adjusted_GWh": 7.0}, {"PlantId": "SKA011", "Name": "Gryt\u00e5i", "Watercourse": "Arendalsvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 0.856, "Yearly_GWh": 3, "Adjusted_GWh": 3.0}, {"PlantId": "SKA032", "Name": "Sagfossen", "Watercourse": "Siljanvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Elvekraft", "Share_percent": 100, "MW": 0.8, "Yearly_GWh": 3, "Adjusted_GWh": 3.0}, {"PlantId": "SKA012", "Name": "Gr\u00f8nnvollfoss", "Watercourse": "Skiensvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Magasin", "Share_percent": 100, "MW": 0.113, "Yearly_GWh": 170, "Adjusted_GWh": 170.0}, {"PlantId": "SKA030", "Name": "Rolleivstad Pumping Station", "Watercourse": "Arendalsvassdraget", "County": "Telemark", "PriceArea": "NO1", "RegionName": "\u00d8stlandet", "Type": "Pumpestasjon", "Share_percent": 100, "MW": -0.3, "Yearly_GWh": -2, "Adjusted_GWh": -2.0}, {"PlantId": "SKA038", "Name": "St\u00f8lsdal pumped storage power plant", "Watercourse": "Ulla-F\u00f8rre", "County": "Rogaland", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Pumpekraft", "Share_percent": 2, "MW": -6.0, "Yearly_GWh": 61, "Adjusted_GWh": 1.22}, {"PlantId": "SKA016", "Name": "Hjorteland Pumping Station", "Watercourse": "Ulla-F\u00f8rre", "County": "Rogaland", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Pumpestasjon", "Share_percent": 2, "MW": -6.6, "Yearly_GWh": -20, "Adjusted_GWh": -0.4}, {"PlantId": "SKA035", "Name": "Skarje Pumping Station", "Watercourse": "Otravassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Pumpestasjon", "Share_percent": 31, "MW": -9.0, "Yearly_GWh": -17, "Adjusted_GWh": -5.27}, {"PlantId": "SKA003", "Name": "Breive Pumping Station", "Watercourse": "Otravassdraget", "County": "Agder", "PriceArea": "NO2", "RegionName": "S\u00f8rlandet/Rogaland", "Type": "Pumpestasjon", "Share_percent": 31, "MW": -20.0, "Yearly_GWh": -44, "Adjusted_GWh": -13.64}];
+        const RAW_PA_SUMMARY = [{"PriceArea": "NO1", "total_GWh": 4161.0, "total_MW": 904.9, "gwh_per_mw": 4.6}, {"PriceArea": "NO2", "total_GWh": 13720.0, "total_MW": 4284.6, "gwh_per_mw": 3.2}, {"PriceArea": "NO5", "total_GWh": 1204.0, "total_MW": 285.0, "gwh_per_mw": 4.22}];
+        const RAW_RIVER_SUMMARY = [{"Watercourse": "Ulla-F\u00f8rre", "total_GWh": 4559.0, "total_MW": 2027.4, "gwh_per_mw": 2.25}, {"Watercourse": "Sira-Kvina", "total_GWh": 6183.0, "total_MW": 1760.0, "gwh_per_mw": 3.51}, {"Watercourse": "Otravassdraget", "total_GWh": 2698.0, "total_MW": 389.2, "gwh_per_mw": 6.93}, {"Watercourse": "Skiensvassdraget", "total_GWh": 1894.0, "total_MW": 374.8, "gwh_per_mw": 5.05}, {"Watercourse": "Folgefonna", "total_GWh": 1204.0, "total_MW": 285.0, "gwh_per_mw": 4.22}, {"Watercourse": "Numedalsvassdraget", "total_GWh": 1000.0, "total_MW": 242.0, "gwh_per_mw": 4.13}, {"Watercourse": "Arendalsvassdraget", "total_GWh": 467.0, "total_MW": 176.5, "gwh_per_mw": 2.65}, {"Watercourse": "Begnavassdraget", "total_GWh": 907.0, "total_MW": 172.2, "gwh_per_mw": 5.27}, {"Watercourse": "Krager\u00f8vassdraget", "total_GWh": 88.0, "total_MW": 26.4, "gwh_per_mw": 3.33}, {"Watercourse": "Siljanvassdraget", "total_GWh": 85.0, "total_MW": 21.1, "gwh_per_mw": 4.03}];
+
+        // Navigation
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            
+            el.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            if (tabId === 'cfo') recalcSimulation();
+        }
+
+        // Format Currency
+        function fmtEUR(val) {
+            return '€' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        // Simulation & S-Curve Logic
+        function recalcSimulation() {
+            const auditDay = parseInt(document.getElementById('sim-day').value);
+            const budget = parseFloat(document.getElementById('sim-budget').value);
+            const stress = parseFloat(document.getElementById('sim-stress').value);
+
+            document.getElementById('sim-day-val').textContent = auditDay;
+            document.getElementById('sim-budget-val').textContent = fmtEUR(budget);
+            document.getElementById('sim-stress-val').textContent = stress.toFixed(2) + 'x';
+            document.getElementById('kpi-audit-day-lbl').textContent = auditDay;
+
+            // Aggregate hourly costs up to auditDay
+            const hoursToDate = Math.min(auditDay * 24, RAW_HOURLY.length);
+            let actuals = 0;
+            for (let i = 0; i < hoursToDate; i++) {
+                actuals += RAW_HOURLY[i].cost_eur;
+            }
+
+            const remainingHours = (30 * 24) - hoursToDate;
+            const runRate = hoursToDate > 0 ? (actuals / hoursToDate) : 0;
+            const etc = runRate * remainingHours;
+            const eac = actuals + etc;
+            const eacOpt = actuals + (etc * 0.75);
+            const eacPess = actuals + (etc * stress);
+            const cv = budget - eac;
+            const cpi = (budget * (hoursToDate / 720)) / (actuals || 1);
+
+            // Update KPIs
+            document.getElementById('kpi-budget').textContent = fmtEUR(budget);
+            document.getElementById('kpi-actual').textContent = fmtEUR(actuals);
+            document.getElementById('kpi-etc').textContent = fmtEUR(etc);
+            
+            const eacEl = document.getElementById('kpi-eac');
+            eacEl.textContent = fmtEUR(eac);
+            eacEl.style.color = cv < 0 ? 'var(--alert-red)' : 'var(--success-green)';
+            
+            const cvEl = document.getElementById('kpi-cv');
+            cvEl.textContent = (cv >= 0 ? '+' : '') + fmtEUR(cv);
+            cvEl.style.color = cv < 0 ? 'var(--alert-red)' : 'var(--success-green)';
+            
+            document.getElementById('kpi-status-lbl').textContent = cv >= 0 ? 'BUDGET_OK' : 'BUDGET_OVERRUN_RISK';
+            document.getElementById('kpi-cpi').textContent = cpi.toFixed(2);
+            document.getElementById('kpi-cpi').style.color = cpi < 1.0 ? 'var(--alert-red)' : 'var(--success-green)';
+
+            renderSCurveSVG(auditDay, budget, actuals, eac, eacOpt, eacPess, runRate, stress);
+        }
+
+        function renderSCurveSVG(auditDay, budget, actuals, eac, eacOpt, eacPess, runRate, stress) {
+            const width = 900;
+            const height = 260;
+            const ml = 60, mr = 130, mt = 25, mb = 35;
+            const pw = width - ml - mr;
+            const ph = height - mt - mb;
+
+            const maxVal = Math.max(budget, eacPess, 10000);
+
+            function sx(d) { return ml + ((d - 1) / 29) * pw; }
+            function sy(v) { return mt + ph - (v / maxVal) * ph; }
+
+            // Generate points
+            const dailyRate = budget / 30;
+            let pvPts = '';
+            for (let d = 1; d <= 30; d++) {
+                pvPts += `${sx(d).toFixed(1)},${sy(d * dailyRate).toFixed(1)} `;
+            }
+
+            // Daily actuals
+            let cumAct = 0;
+            let actPts = '';
+            const dayActuals = {};
+            RAW_HOURLY.forEach((h, idx) => {
+                const d = Math.floor(idx / 24) + 1;
+                dayActuals[d] = (dayActuals[d] || 0) + h.cost_eur;
+            });
+
+            for (let d = 1; d <= auditDay; d++) {
+                cumAct += (dayActuals[d] || 0);
+                actPts += `${sx(d).toFixed(1)},${sy(cumAct).toFixed(1)} `;
+            }
+
+            // Forecast lines
+            let eacPts = `${sx(auditDay).toFixed(1)},${sy(cumAct).toFixed(1)} `;
+            let optPts = `${sx(auditDay).toFixed(1)},${sy(cumAct).toFixed(1)} `;
+            let pessPts = `${sx(auditDay).toFixed(1)},${sy(cumAct).toFixed(1)} `;
+
+            for (let d = auditDay + 1; d <= 30; d++) {
+                const dah = d - auditDay;
+                const eVal = cumAct + (runRate * 24 * dah);
+                const oVal = cumAct + (runRate * 24 * dah * 0.75);
+                const pVal = cumAct + (runRate * 24 * dah * stress);
+
+                eacPts += `${sx(d).toFixed(1)},${sy(eVal).toFixed(1)} `;
+                optPts += `${sx(d).toFixed(1)},${sy(oVal).toFixed(1)} `;
+                pessPts += `${sx(d).toFixed(1)},${sy(pVal).toFixed(1)} `;
+            }
+
+            const auditX = sx(auditDay);
+            const budgetY = sy(budget);
+
+            const svgHtml = `
+            <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; font-family:var(--font-family); background:#fff;">
+                <!-- Baseline -->
+                <line x1="${ml}" y1="${mt + ph}" x2="${width - mr}" y2="${mt + ph}" stroke="#ccc" stroke-width="1"/>
+                
+                <!-- Budget line -->
+                <line x1="${ml}" y1="${budgetY.toFixed(1)}" x2="${width - mr}" y2="${budgetY.toFixed(1)}" stroke="#888" stroke-dasharray="4,4" stroke-width="1.2"/>
+                <text x="${width - mr + 8}" y="${(budgetY + 4).toFixed(1)}" font-size="11" fill="#666" font-weight="600">Budsjett (${fmtEUR(budget)})</text>
+
+                <!-- Audit Day vertical line -->
+                <line x1="${auditX.toFixed(1)}" y1="${mt}" x2="${auditX.toFixed(1)}" y2="${mt + ph}" stroke="#005aa3" stroke-dasharray="2,2" stroke-width="1"/>
+                <text x="${auditX.toFixed(1)}" y="${mt + 10}" font-size="10" fill="#005aa3" text-anchor="middle" font-weight="600">Status Dag ${auditDay}</text>
+
+                <!-- Planned Curve -->
+                <polyline fill="none" stroke="#999" stroke-width="1.8" stroke-dasharray="6,3" points="${pvPts.trim()}" />
+
+                <!-- Actual Curve -->
+                <polyline fill="none" stroke="#111" stroke-width="2.5" points="${actPts.trim()}" />
+                <circle cx="${auditX.toFixed(1)}" cy="${sy(cumAct).toFixed(1)}" r="4" fill="#111" />
+                <text x="${(auditX - 8).toFixed(1)}" y="${(sy(cumAct) - 8).toFixed(1)}" font-size="11" fill="#111" font-weight="700" text-anchor="end">Faktisk: ${fmtEUR(cumAct)}</text>
+
+                <!-- Pessimistic / Stress -->
+                <polyline fill="none" stroke="#d9534f" stroke-width="1.2" stroke-dasharray="3,3" points="${pessPts.trim()}" />
+                <text x="${(sx(30) + 8).toFixed(1)}" y="${(sy(eacPess) + 4).toFixed(1)}" font-size="10" fill="#d9534f">Stress: ${fmtEUR(eacPess)}</text>
+
+                <!-- EAC Trend -->
+                <polyline fill="none" stroke="#005aa3" stroke-width="2.2" points="${eacPts.trim()}" />
+                <text x="${(sx(30) + 8).toFixed(1)}" y="${(sy(eac) + 4).toFixed(1)}" font-size="11" fill="#005aa3" font-weight="700">EAC: ${fmtEUR(eac)}</text>
+
+                <!-- Optimistic -->
+                <polyline fill="none" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="3,3" points="${optPts.trim()}" />
+                <text x="${(sx(30) + 8).toFixed(1)}" y="${(sy(eacOpt) + 4).toFixed(1)}" font-size="10" fill="#2e7d32">Opt: ${fmtEUR(eacOpt)}</text>
+
+                <!-- X Axis Labels -->
+                <text x="${sx(1)}" y="${mt + ph + 16}" font-size="10" fill="#777" text-anchor="middle">Dag 1</text>
+                <text x="${sx(10)}" y="${mt + ph + 16}" font-size="10" fill="#777" text-anchor="middle">Dag 10</text>
+                <text x="${sx(20)}" y="${mt + ph + 16}" font-size="10" fill="#777" text-anchor="middle">Dag 20</text>
+                <text x="${sx(30)}" y="${mt + ph + 16}" font-size="10" fill="#777" text-anchor="middle">Dag 30</text>
+            </svg>`;
+
+            document.getElementById('scurve-svg-mount').innerHTML = svgHtml;
+        }
+
+        // Render Tables
+        function renderCFOTable() {
+            const tbody = document.getElementById('cfo-table-body');
+            let html = '';
+            RAW_PLANT_FIN.forEach(r => {
+                html += `<tr>
+                    <td><strong>${r.kraftverk}</strong></td>
+                    <td>${r.region}</td>
+                    <td class="text-right">${r.effekt_mw.toFixed(1)}</td>
+                    <td class="text-right">${r.actual_mwh.toLocaleString()}</td>
+                    <td class="text-right">${r.availability_pct.toFixed(2)}%</td>
+                    <td class="text-right">${r.capture_price_eur.toFixed(2)}</td>
+                    <td class="text-right">${fmtEUR(r.revenue_eur)}</td>
+                    <td class="text-right" style="color:${r.imbalance_cost_eur > 2000 ? 'var(--alert-red)' : 'inherit'}">${fmtEUR(r.imbalance_cost_eur)}</td>
+                    <td class="text-right">${fmtEUR(r.revenue_at_risk_eur)}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function renderPlantsTable(data) {
+            const tbody = document.getElementById('plants-table-body');
+            let html = '';
+            data.forEach(p => {
+                html += `<tr>
+                    <td><code>${p.PlantId}</code></td>
+                    <td><strong>${p.Name}</strong></td>
+                    <td>${p.Watercourse}</td>
+                    <td>${p.County}</td>
+                    <td><span class="badge badge-info">${p.PriceArea}</span></td>
+                    <td>${p.Type}</td>
+                    <td class="text-right">${p.Share_percent}%</td>
+                    <td class="text-right">${p.MW.toFixed(1)}</td>
+                    <td class="text-right">${p.Yearly_GWh.toFixed(1)}</td>
+                    <td class="text-right" style="font-weight:600;">${p.Adjusted_GWh.toFixed(1)}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+            document.getElementById('plants-count-badge').textContent = `${data.length} Anlegg`;
+        }
+
+        function filterPlantsTable() {
+            const q = document.getElementById('plant-search').value.toLowerCase();
+            const reg = document.getElementById('plant-filter-region').value;
+            const typ = document.getElementById('plant-filter-type').value;
+
+            const filtered = RAW_MASTER_PLANTS.filter(p => {
+                const matchQ = !q || p.Name.toLowerCase().includes(q) || p.Watercourse.toLowerCase().includes(q) || p.County.toLowerCase().includes(q);
+                const matchReg = !reg || p.PriceArea === reg;
+                const matchTyp = !typ || p.Type.toLowerCase().includes(typ);
+                return matchQ && matchReg && matchTyp;
+            });
+
+            renderPlantsTable(filtered);
+        }
+
+        function renderAnomalyTable(data) {
+            const tbody = document.getElementById('anom-table-body');
+            let html = '';
+            data.forEach(a => {
+                const isCrit = a.classification === 'MEASUREMENT_OUT';
+                const rowCls = isCrit ? 'row-critical' : 'row-warning';
+                const badgeCls = isCrit ? 'badge-danger' : 'badge-warning';
+
+                html += `<tr class="${rowCls}">
+                    <td class="text-center" style="font-family:var(--font-mono); font-size:11px;">${a.ts}</td>
+                    <td><strong>${a.kraftverk}</strong></td>
+                    <td>${a.region}</td>
+                    <td class="text-right">${a.measured.toFixed(1)}</td>
+                    <td class="text-right">${a.expected.toFixed(1)}</td>
+                    <td class="text-right" style="font-weight:700;">${a.avvik > 0 ? '+' : ''}${a.avvik.toFixed(1)}</td>
+                    <td class="text-center"><span class="badge">${a.sensor_status}</span></td>
+                    <td class="text-right">${a.score.toFixed(3)}</td>
+                    <td><span class="badge ${badgeCls}">${a.classification}</span></td>
+                    <td>${a.driver}</td>
+                    <td class="text-right" style="font-weight:600;">${fmtEUR(a.impact_eur)}</td>
+                    <td><small>${a.recommended_action}</small></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+            document.getElementById('anom-summary-badge').textContent = `${data.length} Avvik`;
+        }
+
+        function filterAnomalyTable() {
+            const cls = document.getElementById('anom-filter-class').value;
+            const plant = document.getElementById('anom-filter-plant').value;
+
+            const filtered = RAW_ANOMALIES.filter(a => {
+                const matchCls = !cls || a.classification === cls;
+                const matchPlant = !plant || a.kraftverk === plant;
+                return matchCls && matchPlant;
+            });
+
+            renderAnomalyTable(filtered);
+        }
+
+        function renderSummaries() {
+            // Price area summary
+            const paBody = document.getElementById('pa-summary-body');
+            let paHtml = '';
+            RAW_PA_SUMMARY.forEach(r => {
+                paHtml += `<tr>
+                    <td><strong>${r.PriceArea}</strong></td>
+                    <td class="text-right">${r.total_MW.toFixed(1)}</td>
+                    <td class="text-right">${r.total_GWh.toFixed(1)}</td>
+                    <td class="text-right">${r.gwh_per_mw.toFixed(2)}</td>
+                </tr>`;
+            });
+            paBody.innerHTML = paHtml;
+
+            // River summary (top 5)
+            const rBody = document.getElementById('river-summary-body');
+            let rHtml = '';
+            RAW_RIVER_SUMMARY.slice(0, 5).forEach(r => {
+                rHtml += `<tr>
+                    <td><strong>${r.Watercourse}</strong></td>
+                    <td class="text-right">${r.total_MW.toFixed(1)}</td>
+                    <td class="text-right">${r.total_GWh.toFixed(1)}</td>
+                    <td class="text-right">${r.gwh_per_mw.toFixed(2)}</td>
+                </tr>`;
+            });
+            rBody.innerHTML = rHtml;
+        }
+
+        // Client-side SQL Engine
+        function loadSampleSQL(num) {
+            const box = document.getElementById('sql-input-box');
+            if (num === 1) box.value = "SELECT kraftverk, region, imbalance_cost_eur, revenue_at_risk_eur FROM plant_financials ORDER BY imbalance_cost_eur DESC LIMIT 5";
+            if (num === 2) box.value = "SELECT ts, kraftverk, measured, expected, avvik, impact_eur FROM anomalies WHERE classification = 'MEASUREMENT_OUT' ORDER BY impact_eur DESC";
+            if (num === 3) box.value = "SELECT kraftverk, capture_price_eur, revenue_eur FROM plant_financials ORDER BY capture_price_eur DESC";
+            if (num === 4) box.value = "SELECT Watercourse, total_MW, total_GWh, gwh_per_mw FROM river_summary ORDER BY total_MW DESC LIMIT 6";
+            runClientSQL();
+        }
+
+        function runClientSQL() {
+            const query = document.getElementById('sql-input-box').value.trim();
+            if (!query) return;
+
+            const t0 = performance.now();
+            try {
+                // Parse simple query patterns client-side
+                let dataset = [];
+                let tableName = '';
+                if (query.includes('anomalies')) { dataset = RAW_ANOMALIES; tableName = 'anomalies'; }
+                else if (query.includes('plant_financials')) { dataset = RAW_PLANT_FIN; tableName = 'plant_financials'; }
+                else if (query.includes('river_summary')) { dataset = RAW_RIVER_SUMMARY; tableName = 'river_summary'; }
+                else if (query.includes('master_plants')) { dataset = RAW_MASTER_PLANTS; tableName = 'master_plants'; }
+                else { dataset = RAW_PLANT_FIN; }
+
+                let rows = [...dataset];
+
+                // Check WHERE filter
+                if (query.includes("WHERE classification = 'MEASUREMENT_OUT'")) {
+                    rows = rows.filter(r => r.classification === 'MEASUREMENT_OUT');
+                }
+
+                // Check ORDER BY
+                if (query.includes('ORDER BY imbalance_cost_eur DESC')) rows.sort((a,b) => b.imbalance_cost_eur - a.imbalance_cost_eur);
+                if (query.includes('ORDER BY impact_eur DESC')) rows.sort((a,b) => b.impact_eur - a.impact_eur);
+                if (query.includes('ORDER BY capture_price_eur DESC')) rows.sort((a,b) => b.capture_price_eur - a.capture_price_eur);
+                if (query.includes('ORDER BY total_MW DESC')) rows.sort((a,b) => b.total_MW - a.total_MW);
+
+                // Check LIMIT
+                if (query.includes('LIMIT 5')) rows = rows.slice(0, 5);
+                if (query.includes('LIMIT 6')) rows = rows.slice(0, 6);
+
+                const t1 = performance.now();
+                renderSQLResults(rows, (t1 - t0).toFixed(1));
+            } catch(e) {
+                document.getElementById('sql-exec-badge').textContent = 'Feil i spørring';
+                document.getElementById('sql-results-body').innerHTML = `<tr><td colspan="6" style="color:var(--alert-red);">${e.message}</td></tr>`;
+            }
+        }
+
+        function renderSQLResults(rows, ms) {
+            if (!rows.length) {
+                document.getElementById('sql-results-head').innerHTML = '';
+                document.getElementById('sql-results-body').innerHTML = '<tr><td>Ingen rader funnet</td></tr>';
+                return;
+            }
+
+            const cols = Object.keys(rows[0]);
+            let thHtml = '<tr>';
+            cols.forEach(c => thHtml += `<th>${c}</th>`);
+            thHtml += '</tr>';
+            document.getElementById('sql-results-head').innerHTML = thHtml;
+
+            let bHtml = '';
+            rows.forEach(r => {
+                bHtml += '<tr>';
+                cols.forEach(c => {
+                    const val = r[c];
+                    const isNum = typeof val === 'number';
+                    bHtml += `<td class="${isNum ? 'text-right' : ''}">${val !== null ? val : ''}</td>`;
+                });
+                bHtml += '</tr>';
+            });
+            document.getElementById('sql-results-body').innerHTML = bHtml;
+
+            document.getElementById('sql-exec-badge').textContent = `Utført (${ms} ms)`;
+            document.getElementById('sql-rows-count').textContent = `${rows.length} rader returnert`;
+        }
+
+        // CSV Export Utility
+        function exportTableToCSV(tableId, filename) {
+            const table = document.getElementById(tableId);
+            let csv = [];
+            for (let i = 0; i < table.rows.length; i++) {
+                let row = [], cols = table.rows[i].querySelectorAll('td, th');
+                for (let j = 0; j < cols.length; j++) {
+                    let data = cols[j].innerText.replace(/"/g, '""');
+                    row.push('"' + data + '"');
+                }
+                csv.push(row.join(';'));
+            }
+            const csvFile = new Blob(["\uFEFF" + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(csvFile);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initial Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            recalcSimulation();
+            renderCFOTable();
+            renderPlantsTable(RAW_MASTER_PLANTS);
+            renderAnomalyTable(RAW_ANOMALIES);
+            renderSummaries();
+            loadSampleSQL(1);
+        });
+    </script>
+</body>
+</html>

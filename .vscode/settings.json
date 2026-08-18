@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "python",
+  "files.exclude": {
+    "**/*.pyc": true,
+    "**/__pycache__": true
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "editor.formatOnSave": true
+}

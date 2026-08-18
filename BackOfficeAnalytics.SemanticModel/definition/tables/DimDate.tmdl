@@ -1,0 +1,67 @@
+table DimDate
+	lineageTag: a2b3c4d5-e6f7-8a9b-0c1d-2e3f4a5b6c7d
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: b3c4d5e6-f7a8-9b0c-1d2e-3f4a5b6c7d8e
+		summarizeBy: none
+
+	column datetime
+		dataType: dateTime
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: c4d5e6f7-a8b9-0c1d-2e3f-4a5b6c7d8e9f
+		summarizeBy: none
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: d5e6f7a8-b9c0-1d2e-3f4a-5b6c7d8e9f0a
+		summarizeBy: none
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: e6f7e8b9-c0d1-2e3f-4a5b-6c7d8e9f0a1b
+		summarizeBy: none
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: f7a8f9c0-d1e2-3f4a-5b6c-7d8e9f0a1b2c
+		summarizeBy: none
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: a8b9a0d1-e2f3-4a5b-6c7d-8e9f0a1b2c3d
+		summarizeBy: none
+
+	column weekday
+		dataType: string
+		lineageTag: b9c0b1e2-f3a4-5b6c-7d8e-9f0a1b2c3d4e
+		summarizeBy: none
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: c0d1c2f3-a4b5-6d7e-8f9a-0b1c2d3e4f5a
+		summarizeBy: none
+
+	partition Partition = m
+		mode: import
+		source =
+			let
+			    StartDate = #datetime(2026, 8, 1, 0, 0, 0),
+			    TotalHours = 30 * 24,
+			    ListHours = List.DateTimes(StartDate, TotalHours, #duration(0, 1, 0, 0)),
+			    Table = Table.FromList(ListHours, Splitter.SplitByNothing(), {"datetime"}, null, ExtraValues.Error),
+			    #"Changed Type" = Table.TransformColumnTypes(Table,{{"datetime", type datetime}}),
+			    #"Added Date" = Table.AddColumn(#"Changed Type", "date", each DateTime.Date([datetime]), type date),
+			    #"Added Year" = Table.AddColumn(#"Added Date", "year", each Date.Year([date]), Int64.Type),
+			    #"Added Month" = Table.AddColumn(#"Added Year", "month", each Date.Month([date]), Int64.Type),
+			    #"Added Day" = Table.AddColumn(#"Added Month", "day", each Date.Day([date]), Int64.Type),
+			    #"Added Hour" = Table.AddColumn(#"Added Day", "hour", each Time.Hour([datetime]), Int64.Type),
+			    #"Added Weekday" = Table.AddColumn(#"Added Hour", "weekday", each Date.DayOfWeekName([date]), type text),
+			    #"Added IsWeekend" = Table.AddColumn(#"Added Weekday", "is_weekend", each Date.DayOfWeek([date]) >= 5, type logical)
+			in
+			    #"Added IsWeekend"

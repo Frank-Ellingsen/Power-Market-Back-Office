@@ -1,0 +1,27 @@
+table DimFeiltype
+	lineageTag: c3b4a5d6-e7f8-9a0b-1c2d-3e4f5a6b7c8d
+
+	column feiltype
+		dataType: string
+		lineageTag: d4c5b6e7-f8a9-0b1c-2d3e-4f5a6b7c8d9e
+		summarizeBy: none
+
+	column kategori
+		dataType: string
+		lineageTag: e5d6c7f8-a9b0-1c2d-3e4f-5a6b7c8d9e0f
+		summarizeBy: none
+
+	column kritikalitet
+		dataType: int64
+		formatString: 0
+		lineageTag: f6e7d8a9-b0c1-2d3e-4f5a-6b7c8d9e0f1a
+		summarizeBy: none
+
+	partition Partition = m
+		mode: import
+		source =
+			let
+			    Source = Sqlite.Database(File.Contents("C:\\Users\\frank\\Desktop\\Power Market BO\\sqlite\\backoffice.db")),
+			    Table = Source{[Name="DimFeiltype"]}[Data]
+			in
+			    Table
