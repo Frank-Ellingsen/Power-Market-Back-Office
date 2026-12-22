@@ -1,5 +1,7 @@
 # Skagerak Kraft — Dataplattform, Back Office & Project Controller Hub
 
+> **Independent portfolio build.** Not commissioned by, affiliated with or endorsed by Skagerak Kraft AS. Figures are for demonstration only. Part of the [data_frank portfolio](https://frank-ellingsen.github.io/datafrank.github.io/).
+
 [![DuckDB](https://img.shields.io/badge/DuckDB-OLAP%20Analytics-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-OLTP%20Datalake-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Scikit-Learn](https://img.shields.io/badge/scikit--learn-Isolation%20Forest-F7931E?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
